@@ -1,5 +1,5 @@
--- Lab map: run this once in Supabase, under SQL Editor.
--- Only the lab account, lab@lab-map.example, can read or change anything.
+-- Lab map: the table and the save function. Run this once in Supabase, under SQL Editor.
+-- accounts.sql, run afterwards, replaces the rules here with one per person.
 
 create table public.lab_docs (
   path text primary key check (path ~ '^[A-Za-z0-9_/-]{3,200}$'),

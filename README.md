@@ -1,11 +1,12 @@
 # Lab map and reagents
 
-A shared 3D map of the lab with a searchable reagent list. Everyone who has the lab password can find, add, move and edit reagents and furniture at the same time, from any browser.
+A shared 3D map of the lab with a searchable reagent list. Lab members sign up, the lab admin approves them, and everyone works on the same map at the same time from any browser.
 
 - `index.html`, `app.js`, `models.js`: the page and the 3D models
 - `backend.js`: sign-in and live sharing through Supabase
 - `config.js`: which Supabase project to use
-- `database.sql`: the database table and the rules that allow only the lab account
+- `database.sql`: the database table and its rules
+- `accounts.sql`: personal accounts and who may do what
 
 First time? Follow [SETUP.md](SETUP.md).
 

@@ -17,6 +17,7 @@ create table lab_private.members (
   joined timestamptz not null default now()
 );
 revoke all on lab_private.members from public, anon, authenticated;
+alter table lab_private.members enable row level security;
 
 create function lab_private.role() returns text language sql stable security definer set search_path = '' as $$
   select role from lab_private.members where id = (select auth.uid()) $$;
