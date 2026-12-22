@@ -1,4 +1,4 @@
-# Lab map and reagents
+# Hurevich Sugars Lab: map and reagents
 
 A shared 3D map of the lab with a searchable reagent list. Lab members sign up, the lab admin approves them, and everyone works on the same map at the same time from any browser.
 
