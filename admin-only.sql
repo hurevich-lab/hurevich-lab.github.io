@@ -19,6 +19,5 @@ begin
   return new;
 end $$;
 revoke execute on function lab_private.guard() from public, anon;
-drop trigger if exists lab_guard on public.lab_docs;
-create trigger lab_guard before update on public.lab_docs for each row execute function lab_private.guard();
+create or replace trigger lab_guard before update on public.lab_docs for each row execute function lab_private.guard();
 commit;
