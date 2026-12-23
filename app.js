@@ -25,7 +25,14 @@ const stage=$('stage'),R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(M
 const el=R.domElement,sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.05,200),v3=new T.Vector3();
 sc.add(new T.HemisphereLight(0xffffff,0xb9ad9a,.74));const sun=new T.DirectionalLight(0xffffff,.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun,sun.target);
 let drag=null,sel=null,cur=null,editing=false,inside=false,measuring=false,placing=null,hits=new Map(),q='',checked=new Set(),shown=100,anim=0;
-el.addEventListener('pointerdown',down,true);const orb=new T.OrbitControls(cam,el);orb.maxPolarAngle=Math.PI/2-.02;orb.minDistance=.3;orb.maxDistance=40;orb.addEventListener('change',paint);orb.addEventListener('start',()=>{anim++});
+/* mouse: left turns, wheel pressed or right button pans, scrolling zooms */
+el.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});el.addEventListener('auxclick',e=>e.preventDefault());
+let held=null;const letGo=()=>{if(held==null)return;const id=held;held=null;tap=null;el.dispatchEvent(new PointerEvent('pointerup',{pointerId:id,pointerType:'mouse',isPrimary:true,bubbles:true}))};
+el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;letGo();held=e.pointerId;orb.panSpeed=Math.max(1,3/cam.position.distanceTo(orb.target))},true);
+el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')held=null},true);
+/* a release that happened outside the page never arrives, so notice it on the next move */
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&held!=null&&!e.buttons)letGo()},true);addEventListener('blur',letGo);
+el.addEventListener('pointerdown',down,true);const orb=new T.OrbitControls(cam,el);orb.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.PAN,RIGHT:T.MOUSE.PAN};orb.maxPolarAngle=Math.PI/2-.02;orb.minDistance=.3;orb.maxDistance=40;orb.addEventListener('change',paint);orb.addEventListener('start',()=>{anim++});
 const M=[0xf4f5f8,0xc3c9da,0x4a5377].map(c=>new T.MeshLambertMaterial({color:c})),MS=[0xffe27a,0xf3c93a,0x8a6f14].map(c=>new T.MeshLambertMaterial({color:c}));
 const roomG=new T.Group(),itemsG=new T.Group(),hG=new T.Group(),mG=new T.Group(),pinG=new T.Group();sc.add(roomG,itemsG,hG,mG,pinG);
 const edgeG=new T.EdgesGeometry(boxG),edgeM=new T.LineBasicMaterial({color:0xe8a200,depthTest:false,transparent:true}),pinGeo=new T.SphereGeometry(.035,14,10),pinM=new T.MeshBasicMaterial({color:0xd6156c,depthTest:false,transparent:true});
@@ -69,7 +76,13 @@ function fly(p,look){anim++;seg('v3');const a=anim,from=cam.position.clone(),t0=
  const go=k=>{const e=1-(1-k)**3;cam.position.lerpVectors(from,to,e);orb.target.lerpVectors(t0,p,e);orb.update();paint()};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return go(1);const s=performance.now();const f=n=>{if(a!==anim)return;const k=Math.min(1,(n-s)/750);go(Math.max(0,k));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function view(top){anim++;seg(top?'vt':'v3');inside=false;orb.maxPolarAngle=Math.PI/2-.02;const s=Math.max(room.w,room.d*1.25)*Math.max(1,1.15/cam.aspect);orb.target.set(0,top?0:room.h*.2,0);top?cam.position.set(0,s*1.35,.001):cam.position.set(0,s*1.12,s*.72);orb.update();paint()}
 $('v3').onclick=()=>view();$('vt').onclick=()=>view(1);$('vi').onclick=()=>{anim++;seg('vi');inside=true;orb.maxPolarAngle=Math.PI*.8;cam.position.set(1.75,1.5,1.6);orb.target.set(1,1.4,1.5);orb.update();pick(null);msg('Drag to look around. The arrow keys walk.',5000)};
-const seg=k=>{for(const i of['v3','vt','vi'])$(i).setAttribute('aria-pressed',i===k)},zoom=f=>{anim++;const d=cam.position.clone().sub(orb.target);d.setLength(Math.max(.4,Math.min(38,d.length()*f)));cam.position.copy(orb.target).add(d);orb.update();paint()};$('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);
+const seg=k=>{for(const i of['v3','vt','vi'])$(i).setAttribute('aria-pressed',i===k)},zoom=f=>{anim++;const d=cam.position.clone().sub(orb.target);d.setLength(Math.max(.4,Math.min(38,d.length()*f)));cam.position.copy(orb.target).add(d);orb.update();paint()};
+/* scroll: zoom towards the middle of the view; once close, travel forward instead of stopping */
+el.addEventListener('wheel',e=>{e.preventDefault();e.stopImmediatePropagation();if(drag)return;anim++;const px=Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1))),f=Math.exp(px*(e.ctrlKey?.008:.0012)),u=cam.position.clone().sub(orb.target),d=u.length()||1,near=1.2,n=d*f;u.divideScalar(d);
+ if(!inside&&(f>=1||n>=near))cam.position.copy(orb.target).addScaledVector(u,Math.min(38,n));
+ else{const base=inside?d:Math.min(d,near),go=u.clone().multiplyScalar(inside?(f-1)*2.5:n-base),c=orb.target.clone().addScaledVector(u,base).add(go);if(c.y>.25&&c.y<Math.max(12,room.h*2)&&Math.abs(c.x)<room.w*.75&&Math.abs(c.z)<room.d*.75){cam.position.copy(c);orb.target.add(go)}}
+ orb.update();paint()},{passive:false,capture:true});
+$('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);
 $('edit').onclick=()=>{if(!canMove)return msg(canWrite?NOMOVE:'You can look but not edit. Ask the owner for editing access.',5000);editing=!editing;$('edit').setAttribute('aria-pressed',editing);msg(editing?'Drag objects to move them for everyone. Yellow handles resize.':'',5000);refresh()};
 /* ---------- pointer ---------- */
 const ray=new T.Raycaster(),aim=e=>{const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam)};
@@ -78,7 +91,7 @@ const snap=v=>Math.round(v*20)/20,topOf=o=>o.top?o.y+o.h:o.p||arche(o.k)||CAT[o.
 function settle(it){let y=0,on=null;for(const o of I()){if(o===it||o.id===it.id||o.on===it.id)continue;const t=topOf(o);if(t!=null&&t>y&&within(o,it.x,it.z)){y=t;on=o.id}}it.y=y;it.on=on}
 const riders=(id,A=[])=>{for(const o of I())if(o.on===id&&!A.includes(o)){A.push(o);riders(o.id,A)}return A};
 let tap=null;
-function down(e){if(e.button||!e.isPrimary)return;aim(e);tap=[e.clientX,e.clientY];if(measuring||placing||!editing)return;
+function down(e){if(e.button||!e.isPrimary){tap=null;return}aim(e);tap=[e.clientX,e.clientY];if(measuring||placing||!editing)return;
  if(hG.visible){const x=ray.intersectObjects(hs)[0]?.object||near(e);if(x){const it=items.get(sel);begin(e,{m:'size',h:x,o:{...it},ids:new Set([sel,...riders(sel).map(o=>o.id)])});return}}
  const x=hitItem();if(!x)return;const it=items.get(owner(x.object));if(inside&&sel!==it.id)return;tap=null;if(sel!==it.id)pick(it.id);if(it.lock)return;const mt=roomCh?.peers().find(p=>!p.sameTab&&p.presence.drag&&p.presence.sel===it.id);if(mt){msg(`${people[mt.by]?.name||'Someone'} is moving this right now.`,4000);return}
  const k=riders(it.id);begin(e,{m:'move',pl:new T.Plane(new T.Vector3(0,1,0),-x.point.y),p:x.point.clone(),o:{...it},k:k.map(o=>[o.id,{...o}]),ids:new Set([it.id,...k.map(o=>o.id)])})}
