@@ -149,15 +149,23 @@ const HOR=new T.CylinderGeometry(.5,.5,1,28).rotateZ(Math.PI/2),TOR=new T.TorusG
 const boxG=new T.BoxGeometry(1,1,1).translate(0,.5,0),cylG=new T.CylinderGeometry(.5,.5,1,24).translate(0,.5,0);
 function solidGroup(kind,f,w,h,d,on,pc){const g=new T.Group(),odd=Math.abs(f)===90;for(const[s,x,y,z,W,H,D,c,rz,rx]of solidParts(kind,odd?d:w,h,odd?w:d).filter(p=>!pc?.length||pc.includes(p[10]))){const m=new T.Mesh(s==='b'?boxG:s==='c'?cylG:s==='h'?HOR:TOR,matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';g.add(m)}g.rotation.y=f*Math.PI/180;return g}
 /* ---------- pieces of a grouped object ----------
-   it.pc lists the pieces an object still has (none listed: all). A set without the object itself ('') is drawn from the
-   size of the original group, it.g, moved to its own corner and scaled to the object's size. */
+   it.pc lists the pieces an object still has (none listed: all). What is left is drawn from the size of the original
+   group, it.g, moved to its own corner and scaled to the object's size. Fume hoods and benches always keep
+   their full size: a bench's height is where things stand. */
 const partMesh=([s,x,y,z,W,H,D,c,rz,rx],on)=>{const m=new T.Mesh(s==='b'?boxG:s==='c'?cylG:s==='h'?HOR:TOR,matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';return m};
-const loose=it=>!!it.pc?.length&&!it.pc.includes('');
+const loose=it=>!!it.pc?.length&&(!it.pc.includes('')||!!it.g);
 function boundsOf(P){const b=new T.Box3();for(const p of P){const m=partMesh(p,false);m.updateMatrixWorld();b.union(new T.Box3().setFromObject(m,true))}return b}
 const groupParts=it=>{const F=facing(it);return loose(it)?solidParts(it.p,...it.g):solidParts(it.p,F.w,F.h,F.d)};
 /* the pieces an object has now, with their boxes measured from the middle of its footprint, facing +z */
 function piecesOf(it){const R=new Map();if(!it.p||it.p.startsWith('c-'))return R;const has=n=>!it.pc?.length||it.pc.includes(n),by=new Map();for(const p of groupParts(it))if(has(p[10]))(by.get(p[10])||by.set(p[10],[]).get(p[10])).push(p);if(opens(it)&&!/^hood/.test(it.p))return R;
  const F=facing(it),all=loose(it)?boundsOf([...by.values()].flat()):null;for(const[n,P]of by){const b=boundsOf(P);if(all){const s=all.getSize(new T.Vector3()),c=all.getCenter(new T.Vector3()),k=new T.Vector3(F.w/s.x,F.h/s.y,F.d/s.z);for(const q of[b.min,b.max])q.set((q.x-c.x)*k.x,(q.y-all.min.y)*k.y,(q.z-c.z)*k.z)}R.set(n,b)}return R}
+/* flat places where things can stand: shelves, cart decks, worktops, and the lid of a box. Measured like piecesOf */
+const flats=new Map();function flatsOf(it){const key=[it.p,it.k,it.w,it.h,it.d,it.f,(it.pc||[]).join('~'),it.g].join('|');let R=flats.get(key);if(R)return R;R=[];if(flats.size>400)flats.clear();flats.set(key,R);if(it.top||!it.p&&!['rack','shelf'].includes(it.k))return R;const F=facing(it);
+ if(!it.p){for(const[s,x,y,z,w,h,d]of parts(it.k,it.w,it.h,it.d))if(s==='b'&&h<=.06&&w>.2&&d>.15)R.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y:y+h});return R}
+ const has=p=>!it.pc?.length||it.pc.includes(p[10]),P=groupParts(it).filter(has),lone=!P.some(p=>!p[10]),k=new T.Vector3(1,1,1),o=new T.Vector3();if(!P.length)return R;const b=loose(it)?boundsOf(P):null;if(b){const s=b.getSize(new T.Vector3());b.getCenter(o).setY(b.min.y);k.set(F.w/s.x,F.h/s.y,F.d/s.z)}
+ const lid=lone||it.p==='carton'?Math.max(...P.map(p=>p[2]+p[5])):null;for(const[s,x,y,z,w,h,d,c,rz,rx,n]of P){if(s!=='b'||rz||rx||w<=.12||d<=.12||c==='glass'||lid==null&&(n||h>.06)||lid!=null&&y+h<lid-.012)continue;R.push({x0:(x-w/2-o.x)*k.x,x1:(x+w/2-o.x)*k.x,z0:(z-d/2-o.z)*k.z,z1:(z+d/2-o.z)*k.z,y:(y+h-o.y)*k.y})}
+ /* not where one of its own pieces still stands (the loose rows of bottles on long shelves do not count) */
+ if(lid==null)for(const[n,q]of piecesOf(it))if(n&&!/^(Things on|Bottles,)/.test(n))R.push({x0:q.min.x,x1:q.max.x,z0:q.min.z,z1:q.max.z,y:q.min.y,taken:true});return R}
 function looseGroup(it,on){const F=facing(it),P=groupParts(it).filter(p=>it.pc.includes(p[10])),g=new T.Group(),i=new T.Group();g.add(i);if(P.length){const b=boundsOf(P),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());for(const p of P)i.add(partMesh(p,on));i.scale.set(F.w/s.x,F.h/s.y,F.d/s.z);i.position.set(-c.x*i.scale.x,-b.min.y*i.scale.y,-c.z*i.scale.z)}g.rotation.y=F.f*Math.PI/180;return g}
 /* the building itself: window wall, door, notice board, the closed shaft and the two wall units */
 let archW=null;
