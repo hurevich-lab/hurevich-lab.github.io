@@ -13,7 +13,7 @@ Open **Authentication > Users**, press **Add user > Create new user**, and turn 
 - Email: `lab@lab-map.example` exactly as written. It is only a label, and no mail is sent.
 - Password: a long one that only the admin knows.
 
-Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin.
+Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin. Then do the same with `admin-only.sql`.
 
 To let lab mates sign up, open **Authentication > Sign In / Providers > Email** and turn off **Confirm email**, or set up your own mail server under **Emails**. Supabase's built-in mail only reaches members of your Supabase team. With confirmation off, nobody has checked that an email address is real, so approve only people you recognise.
 
@@ -30,6 +30,8 @@ Open the site, log in as the admin, and choose `starting-layout.json` when the p
 | Reagents only (new members) | yes | yes | no | no |
 | Plus furniture | yes | yes | yes | no |
 | Admin | yes | yes | yes | yes |
+
+Only the admin can also rename rooms, take grouped objects apart, and copy or move objects between rooms.
 
 The admin changes this in the site's **Lab** tab, under **People**. The database enforces it, not only the page.
 
