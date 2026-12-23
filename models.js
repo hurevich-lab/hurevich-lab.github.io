@@ -105,10 +105,10 @@ function arch(k){const g=new T.Group(),W=ROOM0.w/2,D=ROOM0.d/2,H=ROOM0.h,add=(p,
  const E=new T.Group();add(E,W-.02,0,raw(2.35),.05,2.06,.8,'cab');for(const q of[-1,1])add(E,W-.03,0,raw(2.35)+q*.43,.08,2.1,.06,'stl');add(E,W-.03,2.06,raw(2.35),.08,.06,.92,'stl');add(E,W-.06,1,raw(2.35)-.32,.05,.03,.1,'edge');add(E,W-.03,2.2,raw(2.55),.03,.16,.4,'grn');add(E,W-.02,1.5,raw(1.17),.025,.55,.78,'wood');for(let i=0;i<6;i++)add(E,W-.036,1.56+(i%2)*.24,raw(.85+Math.floor(i/2)*.3),.006,.2,.15,'wht');g.add(E);E.name='e';
  const N=new T.Group();add(N,-2.2,2.12,-D+.1,1.1,.32,.18,'crm');add(N,-2.2,2.15,-D+.195,.95,.07,.01,'ink');g.add(N);N.name='n';archW.name='w';const Q=new T.Group();for(const x of[-2.05,.85]){add(Q,x,2.12,D-.1,.85,.32,.18,'crm');add(Q,x,2.15,D-.195,.75,.07,.01,'ink')}g.add(Q);Q.name='s';g.scale.setScalar(k);return g}
 /* ---------- furniture that opens: a hollow body with shelves, and doors on hinges ---------- */
-const opens=it=>['flam','fridge1','fridge2','cup3','cupb'].includes(it.p)?it.p:!it.p&&['fridge','ult','incubator','cabinet'].includes(it.k)?'c-'+it.k:null;
+const opens=it=>['flam','fridge1','fridge2','cup3','cupb','hood','hoodb'].includes(it.p)?it.p:!it.p&&['fridge','ult','incubator','cabinet','hood'].includes(it.k)?'c-'+it.k:null;
 /* size in the object's own facing, front towards +z */
 const facing=it=>{const f=it.p?it.f||0:0,odd=Math.abs(f)===90;return{f,w:odd?it.d:it.w,d:odd?it.w:it.d,h:it.h}};
-function openParts(kind,w,h,d){const body=[],doors=[],shelves=[],T0=.045,F=d/2-T0,b=(x,y,z,W,H,D,c)=>body.push(['b',x,y,z,W,H,D,c]);
+function openParts(kind,w,h,d){let look=null;const body=[],doors=[],shelves=[],T0=.045,F=d/2-T0,b=(x,y,z,W,H,D,c)=>body.push(['b',x,y,z,W,H,D,c]);
 /* a box open at the front between x0..x1 and y0..y1, with n shelves */
 const shell=(x0,x1,y0,y1,out,inn,n,t=.03)=>{const W=x1-x0,H=y1-y0,x=(x0+x1)/2,D=F+d/2,z=(F-d/2)/2,q=.006;b(x,y0,-d/2+t/2,W,H,t,out);b(x0+t/2,y0,z,t,H,D,out);b(x1-t/2,y0,z,t,H,D,out);b(x,y0,z,W,t,D,out);b(x,y1-t,z,W,t,D,out);
  b(x,y0+t,-d/2+t,W-2*t,H-2*t,q,inn);b(x0+t,y0+t,z,q,H-2*t,D-t,inn);b(x1-t,y0+t,z,q,H-2*t,D-t,inn);b(x,y0+t,z,W-2*t,q,D-t,inn);
@@ -117,6 +117,8 @@ const shell=(x0,x1,y0,y1,out,inn,n,t=.03)=>{const W=x1-x0,H=y1-y0,x=(x0+x1)/2,D=
 const door=(x0,x1,y0,y1,side,c,extra)=>{const W=x1-x0-.008,H=y1-y0-.008,P=[['b',side*W/2,0,T0/2,W,H,T0,c]];extra?.((x,y,W2,H2,D2,c2,z=T0)=>P.push(['b',side*x,y,z+D2/2,W2,H2,D2,c2]),W,H);doors.push({x:side>0?x0+.004:x1-.004,y:y0+.004,z:F,side,parts:P})};
 const grip=(b2,W,y,H,c)=>b2(W-.055,y,.022,H,.03,c);
 switch(kind){
+/* fume hood: everything as drawn, except the base cabinet (its first five parts), which is hollow with two doors */
+case'hood':case'hoodb':case'c-hood':{const k=kind==='hoodb'?'hoodb':'hood',c=k==='hoodb'?'crm':'cab',W=w-.12;body.push(...solidParts(k,w,h,d).slice(5));b(0,0,-.03,W-.02,.05,d-.12,'edge');shell(-W/2,W/2,.05,.7,c,'wht',1);for(const s of[1,-1])door(s>0?-W/2:0,s>0?0:W/2,.06,.69,s,c,(q,w2,H)=>grip(q,w2,H*.66,.12,'navy'));shelves.push({x0:-w/2+.12,x1:w/2-.12,y:.9,z0:-d/2+.1,z1:d/2-.14,h:.4,open:true});look=[0,.8];break}
 case'flam':shell(-w/2,w/2,.05,h,'yel','yel',3);b(0,0,0,w-.06,.05,d-.08,'edge');door(-w/2,w/2,.06,h,-1,'yel',(q,W,H)=>{q(W-.11,H*.53,.1,.07,.02,'blk');q(W*.5,H*.83,W*.5,.16,.006,'wht');q(W*.47,H*.62,W*.4,.12,.006,'wht');q(W*.5,H*.05,W*.7,.1,.006,'blk')});break;
 case'fridge1':shell(-w/2,w/2,.03,h,'wht','wht',3);door(-w/2,w/2,.05,h,1,'wht',(q,W,H)=>grip(q,W,H*.55,.2,'stl'));break;
 case'fridge2':{const m=h*.7;shell(-w/2,w/2,.03,m,'stl','wht',3);shell(-w/2,w/2,m,h,'stl','wht',1);
@@ -127,5 +129,5 @@ case'cupb':{const n=Math.max(2,Math.round(w/.42));for(let i=0;i<n;i++){const a=-
 case'c-cabinet':shell(-w/2,w/2,.04,h,'stl','wht',4);for(const s of[1,-1])door(s>0?-w/2:0,s>0?0:w/2,.05,h-.01,s,'wht',(q,W,H)=>grip(q,W,H*.45,.16,'ink'));break;
 case'c-fridge':shell(-w/2,w/2,.03,h*.67,'wht','wht',3);shell(-w/2,w/2,h*.67,h,'wht','wht',1);door(-w/2,w/2,.05,h*.665,1,'stl',(q,W,H)=>grip(q,W,H*.6,.3,'ink'));door(-w/2,w/2,h*.675,h,1,'stl',(q,W,H)=>grip(q,W,H*.12,.2,'ink'));break;
 default:shell(-w/2,w/2,.03,h,'wht',kind==='c-ult'?'stl':'wht',kind==='c-ult'?4:2);door(-w/2,w/2,.05,h,1,'stl',(q,W,H)=>{grip(q,W,H*.45,Math.min(.35,H*.3),'ink');if(kind==='c-ult')q(W*.5,H*.86,.2,.08,.008,'blk')})}
-return{body,doors,shelves}}
-function openGroup(it){const{f,w,h,d}=facing(it),o=openParts(opens(it),w,h,d),g=new T.Group(),put=(P,to)=>{for(const[,x,y,z,W,H,D,c]of P){const m=new T.Mesh(boxG,matOf(c,it.lit));m.position.set(x,y,z);m.scale.set(W,H,D);m.castShadow=m.receiveShadow=true;to.add(m)}};put(o.body,g);g.userData.doors=o.doors.map(q=>{const p=new T.Group();p.position.set(q.x,q.y,q.z);p.userData.side=q.side;put(q.parts,p);g.add(p);return p});g.userData.shelves=o.shelves;g.rotation.y=f*Math.PI/180;return g}
+return{body,doors,shelves,look}}
+function openGroup(it){const{f,w,h,d}=facing(it),o=openParts(opens(it),w,h,d),g=new T.Group(),put=(P,to)=>{for(const[s,x,y,z,W,H,D,c,rz,rx]of P){const m=new T.Mesh(s==='c'?cylG:s==='h'?HOR:s==='t'?TOR:boxG,matOf(c,it.lit));m.position.set(x,y,z);m.scale.set(W,H,D);if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';to.add(m)}};put(o.body,g);g.userData.doors=o.doors.map(q=>{const p=new T.Group();p.position.set(q.x,q.y,q.z);p.userData.side=q.side;put(q.parts,p);g.add(p);return p});g.userData.shelves=o.shelves;g.rotation.y=f*Math.PI/180;return g}
