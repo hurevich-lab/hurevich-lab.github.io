@@ -118,13 +118,19 @@ let moving=false;function travel(p1,t1,ms,then){anim++;const a=anim,p0=cam.posit
 const goOut=top=>{leave(top);const[p,t]=outView(top);travel(p,t,1700)};
 /* walking: held keys and the scroll wheel set a speed that builds up and dies away, and turning the head glides to a stop */
 const keys=new Set(),vel=new T.Vector3();let coast=0,roll=0,walking=false;
-const inRoom=(p,m)=>Math.abs(p.x)<=room.w/2-m&&Math.abs(p.z)<=room.d/2-m;
-function walk(){if(walking)return;walking=true;let last=performance.now();const f=n=>{if(!inside){walking=false;vel.set(0,0,0);orb.enableDamping=false;return}requestAnimationFrame(f);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;if(focus||moving){vel.set(0,0,0);coast=roll=0;orb.enableDamping=false;return}if(!orb.enableDamping){orb.enableDamping=true;orb.dampingFactor=.14}
+/* the walls: a person keeps 20 cm away from them, whatever moves the view. Furniture is not in the way.
+   Room 1 has a deep window wall on the left and a closed shaft on the right; room 2 has a deep window wall on the right */
+function hold(p){const k=room.k||1,m=.2,W=room.w/2,D=room.d/2,x0=-W+m+(at==='a'?.47*k:0),x1=W-m-(at==='b'?.46*k:0);p.y=Math.max(.3,Math.min(room.h-.1,p.y));
+ if(at==='a'){const a=2.56*k-m,z0=-1.064*k-m,z1=.066*k+m;if(p.x>a&&p.z>z0&&p.z<z1){const l=p.x-a,n=p.z-z0,f=z1-p.z;if(l<=n&&l<=f)p.x=a;else if(n<f)p.z=z0;else p.z=z1}}
+ p.x=Math.max(x0,Math.min(x1,p.x));p.z=Math.max(-D+m,Math.min(D-m,p.z));return p}
+/* follow the way from the last place in short steps, so a quick movement cannot skip through a wall */
+let stood=null;function stayIn(){const p=cam.position,to=p.clone();if(!stood)stood=hold(p.clone());const way=to.clone().sub(stood),n=Math.ceil(way.length()/.08);if(n)way.divideScalar(n);for(let i=0;i<Math.min(n,400);i++)hold(stood.add(way));if(stood.distanceToSquared(to)>1e-10){to.subVectors(stood,p);p.add(to);orb.target.add(to);paint()}stood.copy(p)}
+function walk(){if(walking)return;walking=true;let last=performance.now();const f=n=>{if(!inside){walking=false;vel.set(0,0,0);orb.enableDamping=false;return}requestAnimationFrame(f);const dt=Math.min(.1,Math.max(0,(n-last)/1000));last=n;if(focus||moving){vel.set(0,0,0);coast=roll=0;stood=null;orb.enableDamping=false;return}if(!orb.enableDamping){orb.enableDamping=true;orb.dampingFactor=.14}
  const F=new T.Vector3();cam.getWorldDirection(F);const flat=new T.Vector3(F.x,0,F.z).normalize(),side=new T.Vector3(-flat.z,0,flat.x),want=new T.Vector3();if(keys.has('arrowup'))want.add(flat);if(keys.has('arrowdown'))want.sub(flat);if(keys.has('arrowright'))want.add(side);if(keys.has('arrowleft'))want.sub(side);if(want.lengthSq())want.normalize().multiplyScalar(1.7);
  vel.lerp(want,1-Math.exp(-dt*(want.lengthSq()?6:9)));if(vel.lengthSq()<1e-5&&!want.lengthSq())vel.set(0,0,0);const step=vel.clone().multiplyScalar(dt);if(coast){/* critically damped: starts and stops softly */const n=Math.ceil(dt/.01);let c=0;for(let i=0;i<n;i++){const h=dt/n;roll+=(coast*6-roll)*24*h;c+=roll*h;coast-=roll*h}if(Math.abs(coast)<.002&&Math.abs(roll)<.02){c+=coast;coast=roll=0}step.addScaledVector(F,c)}
- if(step.lengthSq()){/* stay inside the walls, sliding along them */const p=cam.position,was=inRoom(p,.2),q=p.clone().add(step);if(was){q.x=Math.max(.2-room.w/2,Math.min(room.w/2-.2,q.x));q.z=Math.max(.2-room.d/2,Math.min(room.d/2-.2,q.z))}q.y=Math.max(Math.min(.3,p.y),Math.min(Math.max(room.h-.1,p.y),q.y));q.sub(p);p.add(q);orb.target.add(q);paint()}
- orb.update()};requestAnimationFrame(f)}
-function walkIn(){leave();seg('vi');inside=true;orb.maxPolarAngle=Math.PI*.8;pick(null);const[p,to]=at==='b'?[new T.Vector3(2.9,1.55,-.05),new T.Vector3(2.1,1.46,-.05)]:[new T.Vector3(1.75,1.5,1.6),new T.Vector3(1,1.4,1.5)],t=to.sub(p).setLength(.1).add(p);travel(p,t,1900,walk);if(calm())walk();msg('Drag to look around. Hold the arrow keys to walk.',5000)}
+ if(step.lengthSq()){cam.position.add(step);orb.target.add(step);paint()}
+ orb.update();stayIn()};requestAnimationFrame(f)}
+function walkIn(){leave();stood=null;seg('vi');inside=true;orb.maxPolarAngle=Math.PI*.8;pick(null);const[p,to]=at==='b'?[new T.Vector3(2.9,1.55,-.05),new T.Vector3(2.1,1.46,-.05)]:[new T.Vector3(1.75,1.5,1.6),new T.Vector3(1,1.4,1.5)],t=to.sub(p).setLength(.1).add(p);travel(p,t,1900,walk);if(calm())walk();msg('Drag to look around. Hold the arrow keys to walk.',5000)}
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());
 /* ---------- switching rooms ---------- */
 function setRoom(k){if(k===at||!rooms[k])return;if(drag)endDrag();if(measuring)setMeas(false);closeView(false);for(const i of[...swing.keys()])swing.delete(i);doorRun++;if(sel)pick(null);setHov(null);$('tip').hidden=true;at=k;room=rooms[k];try{localStorage.setItem('lab-map-room',k)}catch{}roomBar();draw();view();refresh()}
