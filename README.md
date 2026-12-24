@@ -10,6 +10,7 @@ A shared 3D map of the lab with a searchable reagent list. Lab members sign up, 
 - `database.sql`: the database table and its rules
 - `accounts.sql`: personal accounts and who may do what
 - `admin-only.sql`: things only the lab admin may do
+- `delete-user.sql`: lets the lab admin delete accounts from the site
 
 First time? Follow [SETUP.md](SETUP.md).
 

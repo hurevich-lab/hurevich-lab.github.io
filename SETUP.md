@@ -13,7 +13,7 @@ Open **Authentication > Users**, press **Add user > Create new user**, and turn 
 - Email: `lab@lab-map.example` exactly as written. It is only a label, and no mail is sent.
 - Password: a long one that only the admin knows.
 
-Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin. Then do the same with `admin-only.sql`.
+Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin. Then do the same with `admin-only.sql` and `delete-user.sql`.
 
 To let lab mates sign up, open **Authentication > Sign In / Providers > Email** and turn off **Confirm email**, or set up your own mail server under **Emails**. Supabase's built-in mail only reaches members of your Supabase team. With confirmation off, nobody has checked that an email address is real, so approve only people you recognise.
 
@@ -37,6 +37,7 @@ The admin changes this in the site's **Lab** tab, under **People**. The database
 
 ## Looking after it
 - **Pausing:** a free Supabase project pauses after a week without use, for example over a long holiday. The owner restarts it from the Supabase dashboard.
-- **Someone leaves the lab:** set them to **No access** in the Lab tab.
-- **Forgotten password:** delete that person under **Authentication > Users** in Supabase. They then sign up again.
+- **Someone leaves the lab:** set them to **No access** in the Lab tab, or delete their account there. A deleted person can sign up again but sees nothing until approved.
+- **Forgotten password:** in the Lab tab, under **People**, press the bin next to that person. They then sign up again with the same email, and the admin approves them.
+- **Admin's own password:** the site cannot delete the admin account. The owner changes its password in Supabase.
 - **Backups:** the free plan has no automatic backups. Use **Lab > Full backup** regularly and keep the file somewhere private.
