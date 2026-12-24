@@ -75,7 +75,7 @@ case'toolbox':pc('Lower toolbox');b(0,0,0,w,h*.3,d,'blk');pc('Cream box');b(0,h*
 case'drum':for(const[x,z]of[[.3,.3],[-.3,.3],[.3,-.3],[-.3,-.3]])c(w*x,0,d*z,.06,.07,.06,'blk');c(0,.07,0,w*.85,h*.62,d*.95,'stl');c(0,h*.76,0,w*.6,h*.12,d*.7,'stl');c(0,h*.88,0,w*.4,h*.12,d*.45,'red');break;
 case'foil':pc('Foil roll');b(0,0,0,w*.5,h,d,'stl',.08);pc('Red box');b(w*.3,0,0,w*.35,h*.7,d,'red',.1);break;
 case'pumph':b(-w*.15,0,0,w*.7,h*.52,d*.6,'stl');b(-w*.15,h*.4,d*.302,w*.5,.12,.01,'blk');b(-w*.15,h*.66,0,w*.6,h*.34,d*.55,'blue');b(-w*.15,h*.72,d*.28,w*.4,h*.16,.01,'wht');pc('Hose');P.push(['t',w*.2,h*.58,d*.32,.42,.42,.42,'blk']);break;
-case'vials':{for(const x of[-1,1])for(const z of[-1,1])b(x*(w/2-.012),0,z*(d/2-.012),.024,h,.024,'blk');for(const y of[0,h*.48,h-.024])b(0,y,0,w,.024,d,y===h*.48?'glass':'blk');for(const y of[.024,h*.48+.024])for(let i=0;i<4;i++)for(let j=0;j<3;j++)jar(-w*.33+i*w*.22,y,-d*.28+j*d*.28,.05,.13);b(0,0,d/2,w,h,.006,'glass');break}
+case'vials':/* drybox: glass on every side in a black frame, see openParts */{const o=openParts('vials',w,h,d);for(const p of o.body)P.push(p.slice(0,10));for(const q of o.doors)for(const p of q.parts){const n=p.slice(0,10);n[1]+=q.x;n[2]+=q.y;n[3]+=q.z;P.push(n)}break}
 case'desic':c(0,0,0,.24,h*.5,.24,'glass');c(0,h*.5,0,.26,.015,.26,'stl');c(0,h*.5+.015,0,.2,h*.3,.2,'glass');c(0,h*.85,0,.05,h*.15,.05,'yel');break;
 case'blkbox':b(0,0,0,w,h*.6,d,'blk');b(0,h*.6,-d*.1,w*.7,h*.15,d*.6,'ink');for(const x of[-1,1])b(x*w*.22,h*.7,-d*.1,w*.16,h*.3,d*.35,'blk');break;
 case'wrap':b(0,0,0,w*.8,h*.7,d*.7,'wht',.05);b(.02,h*.4,0,w*.6,h*.5,d*.55,'glass',-.12);break;
@@ -183,7 +183,7 @@ function archB(k){const g=new T.Group(),W=ROOMB.w/2,D=ROOMB.d/2,H=ROOMB.h,grp=n=
  const N=grp('n');for(const[a,w]of[[-1.25,.22],[-.02,.28],[2.11,.36]])add(N,a,1.17,-D+.02,w,.075,.03,'crm');
  const S=grp('s');add(S,2.0,1.26,D-.02,2.7,.05,.03,'wht');add(S,3.02,1.16,D-.03,.55,.07,.04,'crm');for(let i=0;i<6;i++)add(S,2.8+i*.09,1.175,D-.052,.05,.045,.006,'wht');g.scale.setScalar(k);return g}
 /* ---------- furniture that opens: a hollow body with shelves, and doors on hinges ---------- */
-const opens=it=>loose(it)?null:['flam','fridge1','fridge2','cup3','cupb','hood','hoodb','hoodr1','hoodr2','hoodr3','fridgew','flam2','cup1','sinkb','cupg'].includes(it.p)?it.p:!it.p&&['fridge','ult','incubator','cabinet','hood'].includes(it.k)?'c-'+it.k:null;
+const opens=it=>loose(it)?null:['vials','flam','fridge1','fridge2','cup3','cupb','hood','hoodb','hoodr1','hoodr2','hoodr3','fridgew','flam2','cup1','sinkb','cupg'].includes(it.p)?it.p:!it.p&&['fridge','ult','incubator','cabinet','hood'].includes(it.k)?'c-'+it.k:null;
 /* size in the object's own facing, front towards +z */
 const facing=it=>{const f=it.p?it.f||0:0,odd=Math.abs(f)===90;return{f,w:odd?it.d:it.w,d:odd?it.w:it.d,h:it.h}};
 function openParts(kind,w,h,d,pc){const left=p=>!pc?.length||pc.includes(p[10]);let look=null;const body=[],doors=[],shelves=[],T0=.045,F=d/2-T0,b=(x,y,z,W,H,D,c)=>body.push(['b',x,y,z,W,H,D,c]);
@@ -197,6 +197,12 @@ const grip=(b2,W,y,H,c)=>b2(W-.055,y,.022,H,.03,c);
 switch(kind){
 /* fume hood: everything as drawn, except the base cabinet (its first five parts), which is hollow with two doors */
 case'hood':case'hoodb':case'c-hood':{const k=kind==='hoodb'?'hoodb':'hood',c=k==='hoodb'?'crm':'cab',W=w-.12;body.push(...solidParts(k,w,h,d).slice(5).filter(left));b(0,0,-.03,W-.02,.05,d-.12,'edge');shell(-W/2,W/2,.05,.7,c,'wht',1);for(const s of[1,-1])door(s>0?-W/2:0,s>0?0:W/2,.06,.69,s,c,(q,w2,H)=>grip(q,w2,H*.66,.12,'navy'));shelves.push({x0:-w/2+.12,x1:w/2-.12,y:.9,z0:-d/2+.1,z1:d/2-.14,h:.4,open:true});look=[0,.8];break}
+/* drybox: base, roof, back and both sides are glass panes held in a black frame, with a glass shelf and a glass door */
+case'vials':{const t=.02,g=.005,Z=d/2-t,D=d-t,zc=-t/2,H=h-.05,y0=.03;for(const x of[-1,1]){for(const z of[-d/2+t/2,Z-t/2])b(x*(w/2-t/2),0,z,t,h,t,'blk');for(const y of[0,h-t])b(x*(w/2-t/2),y,zc,t,t,D,'blk');b(x*(w/2-t/2),y0,zc,g,H,D-2*t,'glass');body.push(['b',x*(w/2-t/2-.004),h*.52,zc,.002,h*.42,.035,'glass',0,.5])}
+ for(const z of[-d/2+t/2,Z-t/2])for(const y of[0,h-t])b(0,y,z,w,t,t,'blk');b(0,0,zc,w-t,.026,D-t,'blk');b(0,y0,-d/2+t/2,w-2*t,H,g,'glass');body.push(['b',w*.12,h*.5,-d/2+t/2+.004,.035,h*.42,.002,'glass',.5]);b(0,h-t/2,zc,w-2*t,g,D-2*t,'glass');
+ const mid=h*.5;b(0,mid,zc,w-2*t,.007,D-2*t,'glass');for(const x of[-1,1])b(x*(w/2-t-.004),mid-.008,zc,.008,.008,D-2*t,'stl');b(0,mid-.001,Z-t-.002,w-2*t,.009,.005,'stl');
+ for(const[y,k]of[[.027,mid],[mid+.007,h-t]])shelves.push({x0:-w/2+t+.012,x1:w/2-t-.012,y,z0:-d/2+t+.012,z1:Z-t-.012,h:k-y-.02,step:.06,zstep:.07});
+ const W=w-.006,HH=h-.008,P=[];const p=(x,y,W2,H2,c,z=t/2+.001,D2=t,rz=0)=>P.push(['b',x,y,z,W2,H2,D2,c,rz]);p(W/2,.018,W-.036,HH-.036,'glass',t/2,g);p(W*.62,HH*.3,.035,HH*.42,'glass',t/2+.004,.002,.5);for(const x of[.01,W-.01])p(x,0,.02,HH,'blk');for(const y of[0,HH-.02])p(W/2,y,W,.02,'blk');p(W-.012,HH*.42,.014,HH*.16,'stl',t+.012,.018);doors.push({x:-w/2+.003,y:.004,z:Z,side:1,parts:P});break}
 case'flam':shell(-w/2,w/2,.05,h,'yel','yel',3);b(0,0,0,w-.06,.05,d-.08,'edge');door(-w/2,w/2,.06,h,-1,'yel',(q,W,H)=>{q(W-.11,H*.53,.1,.07,.02,'blk');q(W*.5,H*.83,W*.5,.16,.006,'wht');q(W*.47,H*.62,W*.4,.12,.006,'wht');q(W*.5,H*.05,W*.7,.1,.006,'blk')});break;
 case'fridge1':shell(-w/2,w/2,.03,h,'wht','wht',3);door(-w/2,w/2,.05,h,1,'wht',(q,W,H)=>grip(q,W,H*.55,.2,'stl'));break;
 case'fridge2':{const m=h*.7;shell(-w/2,w/2,.03,m,'stl','wht',3);shell(-w/2,w/2,m,h,'stl','wht',1);
