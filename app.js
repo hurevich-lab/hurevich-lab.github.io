@@ -94,7 +94,9 @@ function cross(a,b){const e=.011;if(a.y+a.h<=b.y+e||b.y+b.h<=a.y+e)return false;
 let bad=new Map();const pairKey=(a,b)=>a.id<b.id?a.id+'|'+b.id:b.id+'|'+a.id;
 function overlaps(){bad=new Map();const L=I().filter(i=>!arche(i.k));for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.on===b.id||b.on===a.id||!(a.mv||b.mv)||a.on&&a.on===b.on)continue;if((room.ok||[]).includes(pairKey(a,b)))continue;if(cross(a,b)){bad.set(a.id,b.n);bad.set(b.id,a.n)}}}
 /* where a reagent is, in room coordinates: an exact spot kept relative to its object, or the object's top */
-function spot(m){const it=items.get(m.loc);if(!it||it.gone||rmOf(it)!==at)return null;const s=m.spot,r=(it.r||0)*Math.PI/180,x=(s?s[0]:0)*it.w,z=(s?s[2]:0)*it.d;return new T.Vector3(it.x+x*Math.cos(r)+z*Math.sin(r),it.y+(s?s[1]:it.top||it.h<.6?1:.6)*it.h,it.z-x*Math.sin(r)+z*Math.cos(r))}
+/* without an exact spot, 'top shelf' or 'bottom shelf' still says how high to point */
+function shelfY(it,m){const w=/\b(top|upper)\b/i.test(m.shelf||'')?1:/\b(bottom|lower)\b/i.test(m.shelf||'')?-1:0;if(!w||opens(it))return null;const L=flatsOf(it).filter(f=>!f.taken).map(f=>f.y);return L.length>1?(w>0?Math.max(...L):Math.min(...L))+.09:null}
+function spot(m){const it=items.get(m.loc);if(!it||it.gone||rmOf(it)!==at)return null;const s=m.spot,r=(it.r||0)*Math.PI/180,x=(s?s[0]:0)*it.w,z=(s?s[2]:0)*it.d;const sy=s?null:shelfY(it,m);return new T.Vector3(it.x+x*Math.cos(r)+z*Math.sin(r),it.y+(sy??(s?s[1]:it.top||it.h<.6?1:.6)*it.h),it.z-x*Math.sin(r)+z*Math.cos(r))}
 function relSpot(it,p){const r=(it.r||0)*Math.PI/180,dx=p.x-it.x,dz=p.z-it.z,f=v=>Math.round(v*1000)/1000;return[f((dx*Math.cos(r)-dz*Math.sin(r))/it.w),f((p.y-it.y)/it.h),f((dx*Math.sin(r)+dz*Math.cos(r))/it.d)]}
 const has2=()=>live(items).some(i=>i.rm==='b'),locName=m=>{const it=items.get(m.loc);return it&&!it.gone?it.n+(m.shelf?', '+m.shelf:'')+(has2()?' · '+roomName(rmOf(it)):''):m.shelf||''};
 const els=new Map();
