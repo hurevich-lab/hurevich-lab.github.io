@@ -27,9 +27,9 @@ case'door':b(0,0,0,w,h,d*.6,1);b(-w/2+.02,0,0,.04,h,d,0);b(w/2-.02,0,0,.04,h,d,0
 case'window':b(0,0,0,w,.05,d,0);b(0,h-.05,0,w,.05,d,0);for(const x of[-1,0,1])b(x*(w/2-.025),0,0,.05,h,d,0);b(0,.05,0,w-.08,h-.1,d*.2,2);break;
 default:b(0,0,0,w,h,d,0)}return p}
 /* ---------- clean solid models, one drawing per scanned object ---------- */
-const HX={cab:0x93adb2,top:0xeadfc6,edge:0x2b2f38,blue:0x3f6293,navy:0x27408f,yel:0xf2bd1d,box:0xbf9566,blk:0x33363d,wht:0xf3f4f6,stl:0xaab2bd,crm:0xe3dccb,red:0xc33a35,grn:0x1f9a63,wood:0xc9965a,amb:0x7a4320,teal:0x4f7f86,ink:0x4a5377,org:0xe2592b,gry:0x4d5862,sky:0x4a8fc7,pst:0x86a9ad,dor:0x6d8b89,pip:0x6e9440};
-const hexM=new Map(),glassM=new T.MeshLambertMaterial({color:0xbfe0ea,transparent:true,opacity:.32,depthWrite:false});
-function matOf(t,on){if(t==='glass')return glassM;const h=HX[t],grey=false,k=t+on;let m=hexM.get(k);if(!m){const c=new T.Color(h);if(grey){const l=c.r*.3+c.g*.59+c.b*.11;c.setRGB(l,l,l)}if(on)c.lerp(new T.Color(0xffd23f),.5);m=new T.MeshLambertMaterial({color:c});hexM.set(k,m)}return m}
+const HX={cab:0x93adb2,top:0xeadfc6,edge:0x2b2f38,blue:0x3f6293,navy:0x27408f,yel:0xf2bd1d,box:0xbf9566,blk:0x33363d,wht:0xf3f4f6,stl:0xaab2bd,crm:0xe3dccb,red:0xc33a35,grn:0x1f9a63,wood:0xc9965a,amb:0x7a4320,teal:0x4f7f86,ink:0x4a5377,org:0xe2592b,gry:0x4d5862,sky:0x4a8fc7,pst:0x86a9ad,dor:0x6d8b89,pip:0x6e9440,gly:0x24636d,cyn:0x86d6de,hos:0x9d9184};
+const hexM=new Map(),glassM=new T.MeshLambertMaterial({color:0xbfe0ea,transparent:true,opacity:.32,depthWrite:false}),tintM=new T.MeshLambertMaterial({color:0x1e8796,transparent:true,opacity:.36,depthWrite:false}),clear=c=>c==='glass'||c==='tint';
+function matOf(t,on){if(t==='glass')return glassM;if(t==='tint')return tintM;const h=HX[t],grey=false,k=t+on;let m=hexM.get(k);if(!m){const c=new T.Color(h);if(grey){const l=c.r*.3+c.g*.59+c.b*.11;c.setRGB(l,l,l)}if(on)c.lerp(new T.Color(0xffd23f),.5);m=new T.MeshLambertMaterial({color:c});hexM.set(k,m)}return m}
 /* every part: [shape, x, bottom y, z, w, h, d, colour, tilt about z, tilt about x]; the front faces +z */
 /* pc('Broom') names the piece that the following parts belong to; '' is the object itself */
 function solidParts(kind,w,h,d){let now='';const pc=n=>{now=n},P=[];P.push=function(a){a[10]=now;return Array.prototype.push.call(this,a)};const b=(x,y,z,W,H,D,c,rz,rx)=>P.push(['b',x,y,z,W,H,D,c,rz,rx]),c=(x,y,z,W,H,D,t,rz,rx)=>P.push(['c',x,y,z,W,H,D,t,rz,rx]);
@@ -111,8 +111,56 @@ case'blueinst':b(0,0,0,w*.8,h*.62,d*.8,'navy');b(-w*.1,h*.12,d*.402,w*.35,h*.35,
 case'oven':b(0,.02,0,w,h-.02,d,'wht');b(0,h*.74,d/2,w,h*.24,.012,'red');b(0,h*.08,d/2,w*.92,h*.62,.014,'stl');b(-w*.36,h*.42,d/2+.02,.12,.025,.03,'blk');for(const x of[.2,.32])c(w*x,h*.8,d/2,.035,.035,.03,'blk');break;
 case'hotp':b(0,0,0,w*.6,h*.3,d*.8,'red');b(0,h*.3,0,w*.56,h*.1,d*.75,'stl');for(const x of[-.06,.06])c(x,h*.08,d*.4,.03,.035,.02,'wht');pc('Cardboard box');b(-w*.36,0,-.05,.18,h*.6,.2,'box');break;
 case'bottles':for(const[x,z,s]of[[-.04,.1,.075],[.04,.02,.085],[-.05,-.04,.07],[.05,-.12,.075],[-.03,-.14,.06]]){pc('Bottle '+(P.length/2+1));c(x,0,z,s,h*.72,s,'amb');c(x,h*.72,z,s*.6,h*.2,s*.6,'red')}break;
-case'cartws':{const t=.73;legs(w,d*.86,t,'navy',.045,0,.09);for(const y of[.22,t+.06])b(0,y,0,w,.04,d*.86,'navy');for(const x of[-1,1])for(const z of[-1,1])c(x*(w/2-.04),0,z*(d*.43-.04),.08,.09,.08,'blk');pc('White bottle');c(-w*.2,.26,.12,.26,.32,.26,'wht');pc('Amber bottle');c(w*.12,.26,.14,.15,.3,.15,'amb');pc('Instrument');const y=t+.1,H=h-y;b(0,y,-.04,w,H*.95,d*.8,'stl');b(0,y+H*.02,d*.37,w*.82,H*.42,.03,'teal');b(0,y+H*.46,d*.33,w*.82,H*.45,.03,'teal',0,-.18);for(const x of[-.2,.2])b(w*x,y+H*.1,d*.39,.16,.02,.03,'blk');b(0,y+H*.44,d*.385,w*.84,.02,.03,'edge');c(w*.05,h-.02,-.1,.1,.08,.1,'wht');break}
-case'ice':legs(w*.7,d*.8,h*.5,'yel',.045);for(const y of[.12,.46])b(0,h*y,0,w*.7,.03,d*.8,'crm');pc('Blue box');b(-.02,h*.15,.05,.24,.3,.22,'navy');pc('Instrument');b(0,h*.5,0,w*.62,h*.3,d*.75,'stl');b(0,h*.55,d*.376,w*.3,h*.16,.008,'wht');b(0,h*.8,0,w*.6,h*.2,d*.72,'blk');break;
+/* the Glyconeer on its blue cart, measured in the scan (metres at full size; k scales it to the object) */
+case'cartws':{const kx=w/1.2124,ky=h/1.93,kz=d/.8123,V=(s,x0,x1,y0,y1,z0,z1,c)=>P.push([s,(x0+x1)/2*kx,y0*ky,(z0+z1)/2*kz,(x1-x0)*kx,(y1-y0)*ky,(z1-z0)*kz,c]),B=(...a)=>V('b',...a),C=(x,y,z,D,H,c,rz,rx,s='c')=>P.push([s,x*kx,y*ky,z*kz,D*kx,H*ky,D*kz,c,rz,rx]),Q=Math.PI/2,
+ tube=(L,q,c)=>{for(let i=1;i<L.length;i++){const[a,e]=[L[i-1],L[i]];if(Math.abs(e[0]-a[0])>1e-6)C(...a,q,Math.hypot(e[0]-a[0],e[1]-a[1])+q*.2,c,-Math.atan2(e[0]-a[0],e[1]-a[1]));else C(...a,q,Math.hypot(e[1]-a[1],e[2]-a[2])+q*.2,c,0,Math.atan2(e[2]-a[2],e[1]-a[1]))}};
+ /* cart */
+ for(const x of[-.53,.455])for(const z of[.335,-.325]){B(x-.018,x+.018,.21,.885,z-.018,z+.018,'navy');B(x-.02,x+.02,.09,.17,z-.025,z+.025,'crm');C(x-.018,.055,z,.11,.036,'gry',-Q)}
+ B(-.545,.47,.885,.93,-.36,.405,'navy');B(-.545,.47,.165,.215,-.36,.4,'navy');for(const z of[.385,-.34])B(-.606,-.545,.89,.915,z-.012,z+.012,'navy');B(-.606,-.582,.89,.915,-.34,.385,'navy');
+ pc('Waste canister');B(-.274,.036,.216,.53,-.035,.315,'crm');B(-.262,-.15,.53,.575,-.02,.3,'crm');B(-.06,.024,.53,.575,-.02,.3,'crm');B(-.15,-.06,.53,.575,-.02,.12,'crm');C(-.105,.53,.24,.07,.036,'edge');B(-.15,-.045,.31,.46,.3155,.318,'wht');
+ pc('Amber bottle');C(.153,.216,.185,.175,.215,'amb');C(.153,.431,.185,.175,.09,'amb',0,0,'k');C(.153,.49,.185,.05,.045,'edge');C(.153,.535,.185,.04,.11,'red');
+ pc('Hanging steel tube');C(-.432,.365,.34,.1,.29,'stl');C(-.432,.655,.34,.01,.28,'stl');
+ pc('Glyconeer');
+ for(const x of[-.435,.39])for(const z of[.235,-.28]){C(x,.93,z,.065,.016,'stl');C(x,.946,z,.016,.06,'stl')}
+ /* housing: back, left cover, right end with the gauges */
+ B(-.559,.476,1,1.785,-.385,-.02,'stl');B(-.559,.476,1,1.012,-.02,.33,'stl');B(-.559,-.53,1.012,1.505,-.02,.335,'stl');
+ B(-.559,-.264,1.505,1.785,-.02,.135,'stl');B(-.559,-.264,1.505,1.53,.135,.35,'stl');V('w',-.559,-.264,1.53,1.785,.135,.35,'stl');
+ B(.48,.595,1,1.715,-.385,.115,'stl');B(.48,.595,1,1.5,.115,.295,'stl');V('w',.48,.595,1.5,1.715,.115,.295,'stl');
+ B(.595,.598,1.03,1.4,-.25,.24,'gry');B(.595,.598,1.4,1.66,-.25,.02,'gry');V('w',.595,.598,1.4,1.66,.02,.24,'gry');
+ for(const y of[1.305,1.14]){B(.598,.603,y-.075,y-.05,-.1,.235,'edge');for(const z of[.2,.115,.03,-.055]){C(.596,y,z,.045,.011,'edge',-Q);C(.598,y,z,.036,.011,'wht',-Q);B(.598,.606,y+.028,y+.05,z-.012,z+.012,'blk')}}
+ C(.603,1.42,-.02,.03,.11,'wht');C(.603,1.53,-.02,.034,.06,'sky');C(.596,1.45,-.12,.05,.011,'wht',-Q);
+ C(.54,1.612,.2,.05,.008,'yel',0,.873);C(.54,1.612,.2,.03,.035,'red',0,.873);B(.53,.55,1.335,1.37,.295,.315,'blk');
+ for(const x of[-.52,-.3])for(const[y,z]of[[1.56,.325],[1.75,.165]])C(x,y,z,.018,.006,'crm',0,.87);
+ /* inside, top: carousels and the reactor between its lamps */
+ B(-.264,.476,1.38,1.43,-.02,.355,'gly');B(-.262,.474,1.43,1.78,-.02,-.016,'wht');for(const x of[-.14,.14,.37])B(x-.09,x+.09,1.762,1.774,.06,.08,'wht');
+ C(-.129,1.43,.19,.24,.035,'edge');for(let i=0;i<12;i++){const a=i*Math.PI/6;C(-.129+Math.cos(a)*.1,1.465,.19+Math.sin(a)*.1,.016,.04,'cyn')}C(-.129,1.465,.19,.02,.16,'edge');B(-.16,-.098,1.6,1.625,.17,.21,'edge');
+ for(const x of[.075,.205])B(x-.014,x+.014,1.43,1.66,.1,.16,'cyn');C(.14,1.43,.18,.1,.05,'edge');C(.14,1.48,.18,.06,.09,'glass');C(.14,1.57,.18,.075,.03,'edge');C(.14,1.6,.18,.03,.05,'edge');B(.065,.215,1.445,1.465,.32,.345,'blk');
+ C(.355,1.43,.19,.17,.03,'edge');C(.355,1.46,.19,.02,.06,'edge');C(.355,1.52,.19,.17,.014,'edge');C(.355,1.534,.19,.025,.04,'cyn');
+ /* inside, below: three flasks on the left, four small bottles on the right, with their tubes */
+ B(-.53,.034,1.012,1.18,-.02,.345,'gly');B(.038,.478,1.012,1.14,-.02,.345,'gly');B(.031,.039,1.14,1.38,-.02,.335,'gly');
+ for(const[x,H]of[[-.419,.15],[-.234,.12],[-.079,.12]]){C(x,1.18,.17,.105,H,'glass',0,0,'k');C(x,1.18,.17,.1,H*.45,'gry',0,0,'k');C(x,1.18+H-.01,.17,.036,.035,'cyn');for(const o of[-.008,.008])tube([[x+o,1.2+H,.17],[x+o,1.225+H,.15],[x+o,1.225+H,.09],[x+o,1.19+H,.04],[x+o,1.2,.03]],.005,'wht')}
+ for(const x of[.111,.206,.301,.396]){C(x,1.14,.17,.055,.055,'edge');C(x,1.195,.17,.036,.028,'cyn');for(const o of[-.008,.008])tube([[x+o,1.22,.17],[x+o,1.25,.15],[x+o,1.25,.1],[x+o,1.21,.05],[x+o,1.15,.04]],.005,'wht')}
+ /* tinted fronts */
+ B(-.526,.034,1.18,1.38,.336,.342,'tint');B(-.526,-.266,1.38,1.505,.336,.342,'tint');B(.038,.478,1.14,1.38,.336,.342,'tint');
+ B(-.262,.476,1.385,1.58,.36,.366,'tint');P.push(['b',.107*kx,1.58*ky,.363*kz,.738*kx,.29*ky,.006,'tint',0,-Math.atan2(.203*kz,.205*ky)]);
+ for(const x of[-.262,.471]){B(x,x+.005,1.43,1.58,-.016,.36,'tint');B(x,x+.005,1.58,1.785,-.016,.16,'tint');V('w',x,x+.005,1.58,1.785,.16,.363,'tint')}
+ B(-.264,.478,1.383,1.43,.355,.37,'gly');B(-.264,.478,1.576,1.582,.36,.369,'gly');for(const x of[.026,.246])B(x-.002,x+.002,1.43,1.58,.364,.368,'gly');for(const x of[-.244,.018,.034,.252,.461])C(x,1.408,.369,.018,.005,'crm',0,Q);B(-.31,.478,1.783,1.796,.125,.17,'edge');
+ for(const[x,y]of[[-.464,1.155],[-.464,1.05],[-.384,1.08],[-.099,1.08],[-.019,1.15],[-.019,1.05],[.101,1.115],[.136,1.085],[.101,1.055],[.396,1.085],[.431,1.115],[.431,1.055]])C(x,y,.344,.02,.007,'crm',0,Q);
+ for(const x of[-.244,.266]){B(x-.075,x+.075,1.07,1.092,.368,.386,'blk');for(const o of[-.066,.066])B(x+o-.009,x+o+.009,1.07,1.092,.344,.37,'blk')}B(.022,.048,1.045,1.1,.344,.37,'blk');
+ /* on the roof: solvent bottle and the exhaust */
+ C(-.254,1.785,-.115,.075,.075,'glass');C(-.254,1.86,-.115,.075,.03,'glass',0,0,'k');C(-.254,1.885,-.115,.036,.04,'edge');C(-.044,1.785,-.1,.07,.17,'gry');C(-.044,1.83,-.1,.088,.075,'wht');tube([[-.044,1.94,-.1],[-.044,1.98,-.1],[.0,2.03,-.1],[.09,2.11,-.1],[.135,2.17,-.1],[.155,2.23,-.1],[.155,2.29,-.1]],.078,'hos');tube([[.155,2.28,-.1],[.155,2.59,-.1]],.072,'gry');
+ /* insulated hose to the chiller, behind the cart */
+ tube([[.42,1.02,-.37],[.42,.87,-.37],[.41,.8,-.37],[.2,.66,-.37],[-.05,.57,-.37],[-.35,.55,-.37],[-.6,.58,-.37]],.07,'edge');break}
+/* the chiller on its yellow and white trolley */
+case'ice':{const kx=w/.52,ky=h/1.4765,kz=d/.52,V=(s,x0,x1,y0,y1,z0,z1,c)=>P.push([s,(x0+x1)/2*kx,y0*ky,(z0+z1)/2*kz,(x1-x0)*kx,(y1-y0)*ky,(z1-z0)*kz,c]),B=(...a)=>V('b',...a),C=(x,y,z,D,H,c,rz,rx)=>P.push(['c',x*kx,y*ky,z*kz,D*kx,H*ky,D*kz,c,rz,rx]);
+ for(const x of[-.245,.245])for(const z of[-.245,.245]){B(x-.014,x+.014,0,.35,z-.014,z+.014,'crm');B(x-.015,x+.015,.35,.65,z-.015,z+.015,'yel');B(x-.014,x+.014,.65,.77,z-.014,z+.014,'crm')}
+ for(const[y0,y1]of[[.735,.77],[.265,.32]]){for(const z of[-.245,.245])B(-.26,.26,y0,y1,z-.015,z+.015,'crm');for(const x of[-.245,.245])B(x-.015,x+.015,y0,y1,-.23,.23,'crm');B(-.23,.23,y0+.008,y1-.006,-.23,.23,'top')}
+ pc('Blue canister');B(-.175,.06,.315,.565,-.07,.14,'navy');B(-.14,.0,.565,.585,-.05,.12,'navy');C(.03,.565,.08,.045,.025,'edge');B(-.13,.015,.395,.5,.14,.143,'wht');
+ pc('Chiller unit');for(const x of[-.18,.19])for(const z of[-.16,.19])C(x,.77,z,.03,.015,'edge');B(-.215,.23,.785,1.185,-.2,.235,'stl');B(-.215,.23,1.185,1.44,-.2,.225,'stl');B(-.215,.23,1.183,1.188,-.202,.238,'edge');
+ B(-.17,-.125,1.19,1.435,.225,.233,'crm');B(-.17,-.125,1.435,1.445,.17,.225,'navy');B(-.055,.23,1.188,1.29,.225,.245,'gry');B(-.055,.045,1.29,1.436,.225,.24,'edge');B(.045,.182,1.29,1.455,.17,.255,'edge');B(.058,.169,1.335,1.442,.255,.257,'gry');B(.095,.13,1.302,1.312,.255,.257,'red');B(.09,.135,1.455,1.476,.18,.22,'crm');
+ for(let i=0;i<4;i++)B(-.042,.032,1.318+i*.027,1.322+i*.027,.24,.241,'ink');B(-.2,-.13,1.14,1.175,.235,.237,'crm');
+ B(-.12,.095,.83,1.13,.235,.237,'wht');B(-.12,-.107,.83,1.13,.237,.238,'navy');B(-.08,.075,.88,1.005,.237,.238,'ink');for(const x of[-.071,.005])B(x,x+.062,.9,.98,.238,.239,'cyn');for(let i=0;i<5;i++)B(-.09,.075,1.03+i*.017,1.034+i*.017,.237,.238,'stl');
+ for(let i=0;i<6;i++)B(.23,.232,.86+i*.03,.87+i*.03,-.13,.1,'gry');break}
 /* ---- second room ---- */
 case'benchn2':{/* long bench: cupboard and drawer units with open knee spaces between them; positions are shares of the width */const X=p=>w*(p-1066)/1161;for(const[a,z,t]of[[492,602,'d'],[815,922,'d'],[925,1035,'r'],[1150,1258,'r'],[1262,1370,'r']])unit(X(a),X(z),h-.1,t);slab(0,w,h);b(0,h,-d/2+.012,w,.1,.022,'top');for(const p of[640,790,1090,1500,1630])for(const z of p>1400?[-1,1]:[-1])b(X(p),0,z*(d/2-.09)-.03,.045,h-.045,.045,'navy');b(X(1505),h*.5,-d/2+.08,w*.2,.05,.04,'navy');break}
 case'benchs2':{const X=p=>w*(p-447)/587;unit(X(335),X(447),h-.1,'r');unit(X(453),X(565),h-.1,'r');unit(X(568),X(664),h-.2,'r');slab(0,w,h);b(0,h,-d/2+.012,w,.1,.022,'top');b(-w/2+.012,h,-.05,.022,.1,d-.12,'top');for(const p of[162,732])for(const z of[-1,1])b(X(p),0,z*(d/2-.09)-.03,.045,h-.045,.045,'navy');break}
@@ -164,12 +212,15 @@ case'jugs':for(const x of[-.34,-.06]){pc('Canister '+(x<-.2?1:2));b(w*x,0,0,w*.2
 default:b(0,0,0,w,h,d,'stl')}return P}
 const HOR=new T.CylinderGeometry(.5,.5,1,28).rotateZ(Math.PI/2),TOR=new T.TorusGeometry(.42,.07,10,30);
 const boxG=new T.BoxGeometry(1,1,1).translate(0,.5,0),cylG=new T.CylinderGeometry(.5,.5,1,24).translate(0,.5,0);
-function solidGroup(kind,f,w,h,d,on,pc){const g=new T.Group(),odd=Math.abs(f)===90;for(const[s,x,y,z,W,H,D,c,rz,rx]of solidParts(kind,odd?d:w,h,odd?w:d).filter(p=>!pc?.length||pc.includes(p[10]))){const m=new T.Mesh(s==='b'?boxG:s==='c'?cylG:s==='h'?HOR:TOR,matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';g.add(m)}g.rotation.y=f*Math.PI/180;return g}
+/* 'k' a cone cut off at the top (flasks); 'w' a wedge, full height at the back and sloping down to the front */
+const conG=new T.CylinderGeometry(.16,.5,1,20).translate(0,.5,0),wedG=(()=>{const g=new T.BufferGeometry(),A=[-.5,0,-.5],B=[-.5,0,.5],C=[-.5,1,-.5],D=[.5,0,-.5],E=[.5,0,.5],F=[.5,1,-.5];g.setAttribute('position',new T.Float32BufferAttribute([A,B,C,D,F,E,B,E,F,B,F,C,A,C,F,A,F,D,A,D,E,A,E,B].flat(),3));g.setIndex([...Array(24).keys()]);g.computeVertexNormals();return g})();
+const GEO=s=>s==='c'?cylG:s==='h'?HOR:s==='t'?TOR:s==='k'?conG:s==='w'?wedG:boxG;
+function solidGroup(kind,f,w,h,d,on,pc){const g=new T.Group(),odd=Math.abs(f)===90;for(const[s,x,y,z,W,H,D,c,rz,rx]of solidParts(kind,odd?d:w,h,odd?w:d).filter(p=>!pc?.length||pc.includes(p[10]))){const m=new T.Mesh(GEO(s),matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=!clear(c);g.add(m)}g.rotation.y=f*Math.PI/180;return g}
 /* ---------- pieces of a grouped object ----------
    it.pc lists the pieces an object still has (none listed: all). What is left is drawn from the size of the original
    group, it.g, moved to its own corner and scaled to the object's size. Fume hoods and benches always keep
    their full size: a bench's height is where things stand. */
-const partMesh=([s,x,y,z,W,H,D,c,rz,rx],on)=>{const m=new T.Mesh(s==='b'?boxG:s==='c'?cylG:s==='h'?HOR:TOR,matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';return m};
+const partMesh=([s,x,y,z,W,H,D,c,rz,rx],on)=>{const m=new T.Mesh(GEO(s),matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=!clear(c);return m};
 const loose=it=>!!it.pc?.length&&(!it.pc.includes('')||!!it.g);
 function boundsOf(P){const b=new T.Box3();for(const p of P){const m=partMesh(p,false);m.updateMatrixWorld();b.union(new T.Box3().setFromObject(m,true))}return b}
 const groupParts=it=>{const F=facing(it);return loose(it)?solidParts(it.p,...it.g):solidParts(it.p,F.w,F.h,F.d)};
@@ -249,4 +300,4 @@ case'islsink':{T0=.022;F=d/2-.075;const L=-w*.427,R=w*.427,M=-w*.144,N=w*.14,y0=
 case'cupg':{const n=Math.max(1,Math.round(w/.6)),G=(x,y,z,s,H,i)=>{const k=i%4;if(k===3){body.push(['c',x,y,z,s*.7,H*.6,s*.7,'wht'],['c',x,y+H*.6,z,s*.3,H*.35,s*.3,'wht'])}else body.push(['c',x,y,z,s,H*.55,s,'glass'],['c',x,y+H*.55,z,s*(k?.4:.9),H*.4,s*(k?.4:.9),k===2&&i%3===0?'navy':'glass'])};let i=0;for(let a=0;a<n;a++){const l=-w/2+w*a/n,r=l+w/n,m=(l+r)/2;shell(l,r,0,h,'crm','crm',2,.02);for(const s of shelves.slice(-3))for(let x=l+.07;x<r-.05;x+=.09)G(x,s.y,-d/2+.1,.065,.13+(i*7%5)*.018,i++);door(l,m,.02,h-.02,1,'glass',(q,W,H)=>{grip(q,W,H*.12,.14,'navy');q(.03,H*.08,.03,.03,.015,'edge');q(.03,H*.86,.03,.03,.015,'edge')});door(m,r,.02,h-.02,-1,'glass',(q,W,H)=>{grip(q,W,H*.12,.14,'navy');q(.03,H*.08,.03,.03,.015,'edge');q(.03,H*.86,.03,.03,.015,'edge')})}for(const s of shelves)s.z0=-d/2+.17;break}
 default:shell(-w/2,w/2,.03,h,'wht',kind==='c-ult'?'stl':'wht',kind==='c-ult'?4:2);door(-w/2,w/2,.05,h,1,'stl',(q,W,H)=>{grip(q,W,H*.45,Math.min(.35,H*.3),'ink');if(kind==='c-ult')q(W*.5,H*.86,.2,.08,.008,'blk')})}
 return{body,doors,shelves,look}}
-function openGroup(it){const{f,w,h,d}=facing(it),o=openParts(opens(it),w,h,d,it.pc),g=new T.Group(),put=(P,to)=>{for(const[s,x,y,z,W,H,D,c,rz,rx]of P){const m=new T.Mesh(s==='c'?cylG:s==='h'?HOR:s==='t'?TOR:boxG,matOf(c,it.lit));m.position.set(x,y,z);m.scale.set(W,H,D);if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=c!=='glass';to.add(m)}};put(o.body,g);g.userData.doors=o.doors.map(q=>{const p=new T.Group();p.position.set(q.x,q.y,q.z);p.userData.side=q.side;put(q.parts,p);g.add(p);return p});g.userData.shelves=o.shelves;g.rotation.y=f*Math.PI/180;return g}
+function openGroup(it){const{f,w,h,d}=facing(it),o=openParts(opens(it),w,h,d,it.pc),g=new T.Group(),put=(P,to)=>{for(const[s,x,y,z,W,H,D,c,rz,rx]of P){const m=new T.Mesh(GEO(s),matOf(c,it.lit));m.position.set(x,y,z);m.scale.set(W,H,D);if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=!clear(c);to.add(m)}};put(o.body,g);g.userData.doors=o.doors.map(q=>{const p=new T.Group();p.position.set(q.x,q.y,q.z);p.userData.side=q.side;put(q.parts,p);g.add(p);return p});g.userData.shelves=o.shelves;g.rotation.y=f*Math.PI/180;return g}
