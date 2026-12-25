@@ -107,8 +107,8 @@ case'spump':b(0,0,0,w,h*.75,d*.75,'blue');b(0,h*.1,d*.376,w*.7,h*.5,.008,'wht');
 case'tips':for(const[x,y,z]of[[-.09,0,.1],[.08,0,.06],[.08,.1,.05],[-.08,0,-.1]]){pc('Tip box '+(P.length/2+1));b(x,y,z,.13,.06,.1,'navy');b(x,y+.06,z,.13,.035,.1,'glass')}break;
 case'dry':for(const x of[-1,1]){b(x*w*.46,0,0,.045,h,.045,'blk')}for(const y of[.43,.61,.79,.97]){b(0,h*y-.05,0,w,.045,.045,'blk');for(let i=0;i<9;i++)c(-w*.42+w*.84*i/8,h*y-.035,.05,.014,.13,.014,'blk',0,.6)}c(-w*.4,h*.95,.12,.12,.16,.12,'glass');break;
 case'rotavap':{/* Heidolph rotary evaporator: base with the heating bath, tower, tilted drive, slanted condenser and receiving flask */const{V,B,C,L,Q}=kit(.56,.925,.56),z=.06;
- B(-.11,.14,0,.06,-.2,.22,'edge');C(.14,0,.06,.32,.06,'edge');C(.14,.05,.06,.27,.165,'wht');C(.14,.205,.06,.285,.026,'edge');C(.14,.231,.06,.262,.004,'stl');C(.14,.2335,.06,.225,.002,'gry');C(.22,0,.25,.055,.035,'edge');
- B(-.11,.015,.06,.225,-.05,.215,'edge');V('w',-.11,.015,.225,.24,-.05,.215,'edge');B(-.1,.005,.065,.21,.215,.217,'gry');for(const x of[-.077,-.02]){C(x,.082,.217,.037,.02,'stl',0,Q);B(x-.012,x+.012,.138,.152,.217,.2185,'lcd')}C(-.012,.115,.217,.016,.004,'org',0,Q);
+ B(-.11,.14,0,.06,-.2,.22,'edge');C(.14,0,.06,.32,.06,'edge');for(const[y,D,H,c]of[[.055,.27,.155,'wht'],[.205,.285,.026,'edge'],[.062,.262,.172,'stl']])C(.14,y,.06,D,H,c,0,0,'o');C(.14,.062,.06,.236,.008,'stl');C(.14,.07,.06,.229,.065,'glass');C(.22,0,.25,.055,.035,'edge');
+ B(-.11,-.004,.06,.225,-.05,.215,'edge');B(-.004,.015,.06,.204,-.05,.215,'edge');V('w',-.11,-.004,.225,.24,-.05,.215,'edge');B(-.1,.005,.065,.21,.215,.217,'gry');for(const x of[-.077,-.02]){C(x,.082,.217,.037,.02,'stl',0,Q);B(x-.012,x+.012,.138,.152,.217,.2185,'lcd')}C(-.012,.115,.217,.016,.004,'org',0,Q);
  B(-.115,.05,.06,.555,-.13,-.03,'wht');B(.03,.052,.1,.55,-.115,-.045,'stl');B(-.09,.04,.555,.568,-.11,-.05,'edge');C(.05,.455,-.08,.02,.035,'blk',-Q);
  /* drive: along the line from the condenser down to the flask joint */
  const at=t=>[-.07+.135*t,.51-.19*t,z],seg=(a,e,q,c)=>L([at(a),at(e)],q,c);B(-.06,.01,.41,.47,-.03,z,'wht');seg(0,.12,.08,'blk');seg(.12,.5,.1,'wht');seg(.5,.76,.052,'blk');seg(.76,.95,.032,'glass');seg(.95,1.05,.024,'blk');
@@ -273,7 +273,11 @@ const HOR=new T.CylinderGeometry(.5,.5,1,28).rotateZ(Math.PI/2),TOR=new T.TorusG
 const boxG=new T.BoxGeometry(1,1,1).translate(0,.5,0),cylG=new T.CylinderGeometry(.5,.5,1,24).translate(0,.5,0);
 /* 'k' a cone cut off at the top (flasks); 'w' a wedge, full height at the back and sloping down to the front */
 const conG=new T.CylinderGeometry(.16,.5,1,20).translate(0,.5,0),wedG=(()=>{const g=new T.BufferGeometry(),A=[-.5,0,-.5],B=[-.5,0,.5],C=[-.5,1,-.5],D=[.5,0,-.5],E=[.5,0,.5],F=[.5,1,-.5];g.setAttribute('position',new T.Float32BufferAttribute([A,B,C,D,F,E,B,E,F,B,F,C,A,C,F,A,F,D,A,D,E,A,E,B].flat(),3));g.setIndex([...Array(24).keys()]);g.computeVertexNormals();return g})();
-const sphG=new T.SphereGeometry(.5,22,16).translate(0,.5,0),GEO=s=>s==='c'?cylG:s==='s'?sphG:s==='h'?HOR:s==='t'?TOR:s==='k'?conG:s==='w'?wedG:boxG;
+/* 'o' a round wall, open above and below */
+const rngG=(()=>{const g=new T.BufferGeometry(),P=[],N=[],X=[],n=40,R=.5,r=.44,quad=(p,m)=>{const i=P.length/3;P.push(...p.flat());N.push(...m.flat());X.push(i,i+1,i+2,i,i+2,i+3)};for(let k=0;k<n;k++){const[a,e]=[k,k+1].map(q=>q/n*Math.PI*2),u=[Math.sin(a),Math.cos(a)],v=[Math.sin(e),Math.cos(e)],p=(d,q,y)=>[d[0]*q,y,d[1]*q],o=d=>[d[0],0,d[1]],i=d=>[-d[0],0,-d[1]];
+ quad([p(u,R,0),p(v,R,0),p(v,R,1),p(u,R,1)],[o(u),o(v),o(v),o(u)]);quad([p(v,r,0),p(u,r,0),p(u,r,1),p(v,r,1)],[i(v),i(u),i(u),i(v)]);quad([p(u,R,1),p(v,R,1),p(v,r,1),p(u,r,1)],Array(4).fill([0,1,0]))}
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(X);return g})();
+const sphG=new T.SphereGeometry(.5,22,16).translate(0,.5,0),GEO=s=>s==='o'?rngG:s==='c'?cylG:s==='s'?sphG:s==='h'?HOR:s==='t'?TOR:s==='k'?conG:s==='w'?wedG:boxG;
 function solidGroup(kind,f,w,h,d,on,pc){const g=new T.Group(),odd=Math.abs(f)===90;for(const[s,x,y,z,W,H,D,c,rz,rx]of solidParts(kind,odd?d:w,h,odd?w:d).filter(p=>!pc?.length||pc.includes(p[10]))){const m=new T.Mesh(GEO(s),matOf(c,on));m.position.set(x,y,z);m.scale.set(Math.max(W,.003),Math.max(H,.003),Math.max(D,.003));if(rz)m.rotation.z=rz;if(rx)m.rotation.x=rx;m.castShadow=m.receiveShadow=!clear(c);g.add(m)}g.rotation.y=f*Math.PI/180;return g}
 /* ---------- pieces of a grouped object ----------
    it.pc lists the pieces an object still has (none listed: all). What is left is drawn from the size of the original
