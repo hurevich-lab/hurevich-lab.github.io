@@ -5,6 +5,7 @@ Open the site: https://hurevich-lab.github.io/
 A shared 3D map of the lab with a searchable reagent list. Lab members sign up, the lab admin approves them, and everyone works on the same map at the same time from any browser.
 
 - `index.html`, `app.js`, `models.js`: the page and the 3D models
+- `groups.js`: the kinds of material in the reagent filter, and the rules that suggest them from a name
 - `backend.js`: sign-in and live sharing through Supabase
 - `config.js`: which Supabase project to use
 - `database.sql`: the database table and its rules
