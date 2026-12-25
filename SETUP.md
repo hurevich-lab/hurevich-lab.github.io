@@ -31,7 +31,7 @@ Open the site, log in as the admin, and choose `starting-layout.json` when the p
 | Plus furniture | yes | yes | yes | no |
 | Admin | yes | yes | yes | yes |
 
-Only the admin can also rename rooms, take grouped objects apart, and copy or move objects between rooms.
+Only the admin can also rename rooms, choose which objects can hold reagents (the **Object** tab, **Reagents can be kept here**), take grouped objects apart, and copy or move objects between rooms.
 
 The admin changes this in the site's **Lab** tab, under **People**. The database enforces it, not only the page.
 

@@ -1,5 +1,5 @@
 -- Lab map: things only the lab admin may do. Run once, after accounts.sql. Running it again is harmless.
---   rename a room, move an object to the other room, take an object apart
+--   rename a room, move an object to the other room, take an object apart, choose which objects can hold reagents
 -- Other people who may move furniture keep everything else they could do.
 begin;
 create or replace function lab_private.guard() returns trigger language plpgsql set search_path = '' as $$
@@ -15,6 +15,9 @@ begin
   end if;
   if old.path like 'items/%' and coalesce(old.data -> 'pc', '[]'::jsonb) <> coalesce(new.data -> 'pc', '[]'::jsonb) then
     raise exception 'Only the lab admin can take objects apart' using errcode = '42501';
+  end if;
+  if old.path like 'items/%' and coalesce(old.data ->> 'st', 'false') <> coalesce(new.data ->> 'st', 'false') then
+    raise exception 'Only the lab admin can choose where reagents are kept' using errcode = '42501';
   end if;
   return new;
 end $$;
