@@ -27,7 +27,7 @@ case'door':b(0,0,0,w,h,d*.6,1);b(-w/2+.02,0,0,.04,h,d,0);b(w/2-.02,0,0,.04,h,d,0
 case'window':b(0,0,0,w,.05,d,0);b(0,h-.05,0,w,.05,d,0);for(const x of[-1,0,1])b(x*(w/2-.025),0,0,.05,h,d,0);b(0,.05,0,w-.08,h-.1,d*.2,2);break;
 default:b(0,0,0,w,h,d,0)}return p}
 /* ---------- clean solid models, one drawing per scanned object ---------- */
-const HX={cab:0x93adb2,top:0xeadfc6,edge:0x2b2f38,blue:0x3f6293,navy:0x27408f,yel:0xf2bd1d,box:0xbf9566,blk:0x33363d,wht:0xf3f4f6,stl:0xaab2bd,crm:0xe3dccb,red:0xc33a35,grn:0x1f9a63,wood:0xc9965a,amb:0x7a4320,teal:0x4f7f86,ink:0x4a5377,org:0xe2592b,gry:0x4d5862,sky:0x4a8fc7,pst:0x86a9ad,dor:0x6d8b89,pip:0x6e9440,gly:0x24636d,cyn:0x86d6de,hos:0x9d9184,hpl:0xd9dbd0,dkb:0x3d2519,lcd:0x5aa7ee,mpl:0x323f80,mpd:0x1d2553,pmp:0x8794a3,tkb:0x3f87bb};
+const HX={cab:0x93adb2,top:0xeadfc6,edge:0x2b2f38,blue:0x3f6293,navy:0x27408f,yel:0xf2bd1d,box:0xbf9566,blk:0x33363d,wht:0xf3f4f6,stl:0xaab2bd,crm:0xe3dccb,red:0xc33a35,grn:0x1f9a63,wood:0xc9965a,amb:0x7a4320,teal:0x4f7f86,ink:0x4a5377,org:0xe2592b,gry:0x4d5862,sky:0x4a8fc7,pst:0x86a9ad,dor:0x6d8b89,pip:0x6e9440,gly:0x24636d,cyn:0x86d6de,hos:0x9d9184,hpl:0xd9dbd0,dkb:0x3d2519,lcd:0x5aa7ee,mpl:0x323f80,mpd:0x1d2553,pmp:0x8794a3,tkb:0x3f87bb,och:0xd29c42,hsr:0xc6585c};
 const hexM=new Map(),glassM=new T.MeshLambertMaterial({color:0xbfe0ea,transparent:true,opacity:.32,depthWrite:false}),tintM=new T.MeshLambertMaterial({color:0x1e8796,transparent:true,opacity:.36,depthWrite:false}),clear=c=>c==='glass'||c==='tint';
 function matOf(t,on){if(t==='glass')return glassM;if(t==='tint')return tintM;const h=HX[t],grey=false,k=t+on;let m=hexM.get(k);if(!m){const c=new T.Color(h);if(grey){const l=c.r*.3+c.g*.59+c.b*.11;c.setRGB(l,l,l)}if(on)c.lerp(new T.Color(0xffd23f),.5);m=new T.MeshLambertMaterial({color:c});hexM.set(k,m)}return m}
 /* every part: [shape, x, bottom y, z, w, h, d, colour, tilt about z, tilt about x]; the front faces +z */
@@ -101,9 +101,25 @@ case'blkbox':b(0,0,0,w,h*.6,d,'blk');b(0,h*.6,-d*.1,w*.7,h*.15,d*.6,'ink');for(c
 case'wrap':b(0,0,0,w*.8,h*.7,d*.7,'wht',.05);b(.02,h*.4,0,w*.6,h*.5,d*.55,'glass',-.12);break;
 case'micro':b(0,0,0,w,h*.8,d,'crm');b(-w*.1,h*.08,d/2,w*.68,h*.62,.012,'blk');for(let i=0;i<4;i++)c(w*.37,h*(.12+i*.15),d/2-.006,.035,.03,.02,'stl');b(-.02,h*.8,0,w*.6,h*.12,d*.6,'glass');break;
 case'pc':b(0,0,-.02,.2,.015,.16,'blk');b(0,.01,-.04,.04,h*.4,.03,'blk');b(0,h*.22,-.02,w*.9,h*.78,.03,'blk');b(0,h*.25,-.002,w*.86,h*.72,.006,'ink');pc('Keyboard');b(-.05,0,d*.45,w*.75,.02,.14,'blk');pc('Mouse');b(w*.42,0,d*.45,.06,.03,.1,'blk');break;
-case'centri':b(0,0,0,w*.86,h*.72,d*.95,'wht');b(0,h*.72,-d*.05,w*.78,h*.24,d*.75,'crm');b(-.02,h*.2,d*.48,w*.6,h*.36,.01,'cab');for(const x of[-.12,.02,.12])c(x,h*.3,d*.48,.035,.03,.02,'ink');break;
-case'heater':b(0,0,-.04,w*.75,h*.9,d*.6,'yel');b(0,h*.9,-.04,w*.78,h*.1,d*.62,'wht');b(0,0,d*.32,w*.85,h*.28,d*.3,'yel');for(const x of[-.05,.05])c(x,h*.28,d*.32,.03,.02,.03,'blk');break;
-case'spump':b(0,0,0,w,h*.75,d*.75,'blue');b(0,h*.1,d*.376,w*.7,h*.5,.008,'wht');b(0,h*.9,0,w*.5,.02,.03,'blk');for(const x of[-1,1])b(x*w*.25,h*.7,0,.02,h*.22,.03,'blk');break;
+case'centri':{/* benchtop centrifuge: broad lid, front leaning back with the control panel on it */const{V,B,C,L}=kit(.366,.295,.43);for(const x of[-.15,.15])for(const q of[-.18,.16])C(x,0,q,.03,.016,'blk');
+ B(-.18,.18,.014,.25,-.21,.15,'hpl');B(-.18,.18,.014,.05,.15,.2,'hpl');V('w',-.18,.18,.05,.25,.15,.208,'hpl');B(-.178,.178,.25,.255,-.208,.152,'edge');B(-.183,.183,.255,.282,-.213,.168,'hpl');V('w',-.183,.183,.282,.292,.12,.168,'hpl');B(-.183,.183,.282,.292,-.213,.12,'hpl');B(-.165,.165,.292,.295,-.195,.12,'hpl');
+ const F=(x0,x1,y0,y1,o,c)=>V('b',x0,x1,y0,y1,.1495+.29*(.25-y0)+o,.1515+.29*(.25-y0)+o,c,0,-Math.atan(.29*(d/.43)/(h/.295)));
+ F(-.165,.147,.098,.186,.0005,'gry');F(-.163,.145,.1,.184,.0012,'stl');F(-.12,.03,.106,.178,.002,'gry');for(const y of[.15,.115]){F(-.057,-.023,y,y+.014,.003,'blk');for(const x of[-.087,-.016])F(x,x+.02,y-.002,y+.016,.003,'wht');C(.02,y+.007,.152+.29*(.243-y),.014,.006,'edge',0,1.29)}
+ F(-.155,-.141,.126,.162,.002,'edge');F(-.152,-.144,.13,.158,.003,'wht');for(const[x,y]of[[.04,.155],[.04,.133],[.04,.111],[.074,.155],[.074,.111]]){F(x,x+.027,y,y+.018,.002,'sky');F(x+.003,x+.024,y+.003,y+.015,.003,'wht')}F(.074,.101,.133,.151,.002,'sky');F(.077,.098,.136,.148,.003,'wht');F(.11,.132,.153,.173,.002,'grn');F(.11,.132,.11,.13,.002,'red');
+ for(let i=0;i<5;i++)B(.18,.1812,.06+i*.018,.066+i*.018,-.14,-.04,'gry');break}
+
+case'heater':{/* small tube centrifuge: tall amber housing with a grey lid, knobs on the step in front */const{V,B,C,L}=kit(.214,.292,.3);for(const x of[-.08,.08])for(const q of[-.12,.12])C(x,0,q,.022,.01,'blk');
+ B(-.107,.107,.008,.066,-.148,.145,'och');V('w',-.107,.107,.066,.092,.05,.145,'och');B(-.107,.107,.066,.092,-.148,.05,'och');V('b',-.097,.097,.0705,.1635,.1425,.1445,'crm',0,-1.304);
+ B(-.099,.099,.092,.262,-.148,.052,'och');V('w',-.099,.099,.092,.262,.052,.07,'och');B(-.0985,.0985,.262,.265,-.146,.053,'edge');B(-.1,.1,.265,.288,-.148,.06,'stl');B(-.088,.088,.288,.292,-.136,.048,'hpl');B(-.075,.075,.27,.28,.06,.0615,'gry');
+ for(const x of[-.066,.063])C(x,.0745,.107,.028,.02,'blk',0,.267);C(0,.0745,.11,.014,.014,'blk',0,.267);C(0,.082,.084,.007,.006,'grn',0,.267);break}
+
+case'spump':{/* small membrane pump: head in front, ribbed motor behind, carrying handle; its red hose lies on the bench */const{V,B,C,L,Q}=kit(.29,.232,.42);for(const x of[-.09,.05])for(const q of[-.15,.03])C(x,0,q,.034,.014,'blk');
+ B(-.143,-.092,.014,.115,-.075,.055,'blue');B(.052,.103,.014,.115,-.075,.055,'blue');B(-.092,.052,.018,.113,-.075,.05,'blue');B(-.09,.05,.022,.112,.05,.058,'hpl');for(const x of[-.065,.025])for(const y of[.035,.098])C(x,y,.058,.008,.003,'gry',0,Q);for(const x of[-.118,.078])C(x,.085,.055,.012,.004,'navy',0,Q);
+ B(-.14,.1,.115,.121,-.03,.05,'stl');L([[-.135,.13,.03],[.095,.13,.03]],.019,'stl');for(const x of[-.13,.082]){B(x-.012,x+.012,.119,.143,.016,.044,'wht');C(x,.13,.044,.01,.006,'gry',0,Q)}
+ L([[-.02,.078,-.075],[-.02,.078,-.2]],.118,'blue');for(let i=0;i<8;i++)L([[-.02,.078,-.09-i*.012],[-.02,.078,-.095-i*.012]],.128,'navy');L([[-.02,.078,-.2],[-.02,.078,-.207]],.1,'edge');B(-.055,.015,.125,.15,-.17,-.1,'blue');B(-.07,.03,.014,.03,-.19,-.08,'navy');
+ for(const x of[-.08,.04])L([[x,.115,-.05],[x+(x<0?.012:-.012),.16,-.05]],.014,'blk');L([[-.075,.162,-.05],[.035,.162,-.05]],.017,'blk');
+ pc('Red hose');L([[-.13,.135,.03],[-.132,.165,.025],[-.122,.2,.022],[-.1,.222,.025],[-.075,.218,.045],[-.05,.185,.078],[-.022,.14,.118],[.008,.09,.155],[.038,.045,.185],[.068,.017,.198],[.098,.009,.185],[.122,.009,.15],[.137,.009,.105]],.016,'hsr');break}
+
 case'tips':for(const[x,y,z]of[[-.09,0,.1],[.08,0,.06],[.08,.1,.05],[-.08,0,-.1]]){pc('Tip box '+(P.length/2+1));b(x,y,z,.13,.06,.1,'navy');b(x,y+.06,z,.13,.035,.1,'glass')}break;
 case'dry':for(const x of[-1,1]){b(x*w*.46,0,0,.045,h,.045,'blk')}for(const y of[.43,.61,.79,.97]){b(0,h*y-.05,0,w,.045,.045,'blk');for(let i=0;i<9;i++)c(-w*.42+w*.84*i/8,h*y-.035,.05,.014,.13,.014,'blk',0,.6)}c(-w*.4,h*.95,.12,.12,.16,.12,'glass');break;
 case'rotavap':case'rotav2':{const two=kind==='rotav2';/* Heidolph rotary evaporator: base with the heating bath, tower, tilted drive, slanted condenser and receiving flask */const{V,B,C,L,Q}=kit(.56,.925,.56),z=.06;
