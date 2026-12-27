@@ -13,7 +13,7 @@ Open **Authentication > Users**, press **Add user > Create new user**, and turn 
 - Email: `lab@lab-map.example` exactly as written. It is only a label, and no mail is sent.
 - Password: a long one that only the admin knows.
 
-Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin. Then do the same with `admin-only.sql` and `delete-user.sql`.
+Then open **SQL Editor** again, paste everything from `accounts.sql`, and press **Run**. This makes that user the admin. Then do the same with `admin-only.sql`, `delete-user.sql` and `viewer-role.sql`.
 
 To let lab mates sign up, open **Authentication > Sign In / Providers > Email** and turn off **Confirm email**, or set up your own mail server under **Emails**. Supabase's built-in mail only reaches members of your Supabase team. With confirmation off, nobody has checked that an email address is real, so approve only people you recognise.
 
@@ -27,8 +27,9 @@ Open the site, log in as the admin, and choose `starting-layout.json` when the p
 | Access | See the lab | Reagents | Furniture and objects | Approve people |
 |---|---|---|---|---|
 | Waiting, or No access | no | no | no | no |
-| Reagents only (new members) | yes | yes | no | no |
-| Plus furniture | yes | yes | yes | no |
+| View only | yes | search and see where they are | no | no |
+| View and edit reagents | yes | yes | no | no |
+| Edit reagents and furniture | yes | yes | yes | no |
 | Admin | yes | yes | yes | yes |
 
 Only the admin can also rename rooms, choose which objects can hold reagents (the **Object** tab, **Reagents can be kept here**), take grouped objects apart, and copy or move objects between rooms.
