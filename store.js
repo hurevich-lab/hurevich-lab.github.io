@@ -42,8 +42,7 @@ function storeRack(kind,w,h,d,P){const S=STORE[kind],kx=w/(S.w*SK),ky=h/(S.h*SK)
   for(const v of V)if(v[1]<.33&&rnd()<S.fill)go(v[0]+(rnd()-.5)*.12,v[1]*(.85+rnd()*.15),v[2]*(.85+rnd()*.15),v[3],1.4);
  });
  if(kind==='stockw')put('b',X(-.52),3.1*SK+.03,F-.13,.07,.07,.09,'crm');
- if(kind==='stocks'){/* a plank leaning on the fourth shelf */P.push(['b',X(.88)*kx,3.09*SK*ky,-.05*kz,.02*kx,.235*ky,.1*kz,'wood',.09])}
- if(kind==='stockn')for(const[u,q]of[[1.2,0],[1.44,.003]])put('b',X(u),3.87*SK,F+.004+q,.09,.33,.0015,'wht')}
+ if(kind==='stocks'){/* a plank leaning on the fourth shelf */P.push(['b',X(.88)*kx,3.09*SK*ky,-.05*kz,.02*kx,.235*ky,.1*kz,'wood',.09])}}
 const CAPS={k:'blk',r:'red',b:'blue',t:'tql',w:'wht',y:'yel',o:'org',c:'crm',g:'grn'},BODY={A:'amb',B:'dkb',C:'dst',W:'wht',T:'crm',M:'stl',G:'grn'},LABEL={y:'yel',w:'lbl',g:'tql',o:'org',r:'red'};
 function storeJar(put,x,y,z,W,H,[k,cp,lb]){const c=BODY[k],r=H/W,neck=r>2&&W>.1?.3:r>1.9?.42:.72,tub=k==='T'||k==='M'||r<1.6;
  if(tub){const a=H*(cp==='n'?1:.86);put('c',x,y,z,W,a,W,c);if(cp!=='n')put('c',x,y+a,z,W*(k==='M'?.5:.94),H-a,W*(k==='M'?.5:.94),CAPS[cp])}
