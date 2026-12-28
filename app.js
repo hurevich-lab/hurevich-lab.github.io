@@ -60,6 +60,8 @@ function pack(g){const by=new Map();for(const m of[...g.children]){if(m.isMesh){
  for(const L of by.values()){if(L.length<2)continue;let nv=0,ni=0;for(const m of L){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count}const P=new Float32Array(nv*3),N=new Float32Array(nv*3),X=new Uint32Array(ni),v=new T.Vector3(),nm=new T.Matrix3();let a=0,b=0;
   for(const m of L){const{position:p,normal:n}=m.geometry.attributes,ix=m.geometry.index;nm.getNormalMatrix(m.matrix);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix).toArray(P,(a+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,(a+i)*3)}for(let i=0;i<ix.count;i++)X[b+i]=ix.getX(i)+a;a+=p.count;b+=ix.count;g.remove(m)}
   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setIndex(new T.BufferAttribute(X,1));const M=new T.Mesh(G,L[0].material);M.castShadow=L[0].castShadow;M.receiveShadow=L[0].receiveShadow;M.userData.own=true;g.add(M)}return g}
+/* the clock moves on at each full minute, and at once when the page is looked at again */
+let clockTimer=0;function tick(){clearTimeout(clockTimer);if(setClock())paint();clockTimer=setTimeout(tick,60000-Date.now()%60000+40)}tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const drop=g=>{g.traverse(m=>{if(m.userData.own)m.geometry.dispose()});g.clear()};
 /* ---------- opening a fridge or cabinet ----------
    focus: the piece being looked into, and the view to go back to. swing: how far each door is open, 0 to 1 */
