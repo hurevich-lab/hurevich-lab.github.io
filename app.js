@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),h=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);for(const c of k.flat())if(c!=null)e.append(c);return e};
-let mt;const msg=(t,ms)=>{clearTimeout(mt);$('msg').textContent=t||'';$('msg').hidden=!t;if(ms)mt=setTimeout(()=>msg(''),ms)};
+let mt;const msg=(t,ms)=>{clearTimeout(mt);$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').classList.remove('place');if(ms)mt=setTimeout(()=>msg(''),ms)};
 const HZ=['Flammable','Corrosive','Toxic','Oxidiser','Health hazard','Irritant','Environmental','Gas under pressure','Air or water sensitive'];
 const cm=v=>Math.round(v*1000)/10,today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* ---------- shared data: one document per object and per reagent ----------
@@ -272,7 +272,7 @@ el.addEventListener('pointercancel',()=>{if(drag)endDrag();tap=null});
 let zone=null;const stores=it=>!!it&&!it.gone&&(holds(it)||live(mats).some(m=>m.loc===it.id));
 function pick(id,details){const z=id&&!details&&!editing&&!form&&!drag&&stores(items.get(id))?id:null;if(z&&z!==zone){$('q').value=$('fgrp').value=$('fhaz').value=q='';shown=100}const moved=z!==zone;zone=z;if(z&&document.body.classList.contains('wide'))wide(false);sel=id;/* choosing an object lets go of the reagent; the view from before it is kept for when the object is let go too */if(id&&!form)cur=null;if(id&&editing)trip=null;if(id){if(!drag)tab(z?'find':'obj')}else if(!$('t-obj').hidden)tab('find');roomCh?.presence({sel:id||null}).catch(()=>{});if(moved){list();$('scroll').scrollTop=$('t-find').scrollTop=0}refresh()}
 /* ---------- place reagents on the map ---------- */
-function askPlace(ids,done,opened){placing={ids,done,opened};msg(focus?'Click the drawer or shelf where it goes, or another place on the map.':'Click where it goes. Cabinets and fume hoods open first, so that you can choose the drawer or shelf.');const b=h('button',{textContent:'Cancel',onclick:()=>{const o=placing?.opened;placing=null;el.style.cursor='';msg('');if(o)closeView();done?.(null)}});$('msg').append(b);el.style.cursor='crosshair';paint()}
+function askPlace(ids,done,opened){placing={ids,done,opened};msg(focus?'Click a drawer or shelf.':'Click where it goes. Cabinets and hoods open first.');const b=h('button',{textContent:'Cancel',onclick:()=>{const o=placing?.opened;placing=null;el.style.cursor='';msg('');if(o)closeView();done?.(null)}});$('msg').append(b);$('msg').classList.add('place');el.style.cursor='crosshair';paint()}
 /* the object itself, or the one it stands on or in, if that can hold reagents */
 function keeper(i){for(let n=0;i&&n<6;n++){if(holds(i))return i;i=items.get(i.on)}return null}
 function place(){const p=placing,again=(t,ms=2600)=>{msg(t,ms);setTimeout(()=>placing===p&&askPlace(p.ids,p.done,p.opened),ms)},x=hitItem();if(!x)return again('Click on a piece of furniture, not the floor or wall.',2000);const hit=items.get(owner(x.object)),it=keeper(hit);if(!it)return again(`${hit.n} is not set to hold reagents. Click another place.`);
