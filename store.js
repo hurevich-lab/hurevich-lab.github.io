@@ -2,10 +2,10 @@
    Lengths are in scan units; 1 unit = SK metres. u runs left to right as you stand in front, y is the height of the shelf board.
    One vessel: u,width,height,body cap label,row (0 front, 1 and 2 behind it)
    body A amber, B dark, C clear, W white, T cream tub, M metal, G green · cap k black r red b blue t turquoise w white y yellow o orange c cream n none · label y yellow w white g green n none */
-const SK=.395;
+const SK=.395;/* room taken by listed reagents while a rack is drawn: board -> [x,z,radius] */let storeTaken=null;
 const STORE={
 /* right-hand rack, seen from the aisle; x from -3.24 to 1.37 */
-stockn:{w:4.61,d:1,h:5.5,up:5.1,c:-.935,s:1,posts:[-3.2,-.99,1.33],boards:[.42,1.55,2.32,3.08,3.85,4.62],fill:.85,rows:[
+stockn:{fixed:[[0,-2.8,-2.54]],w:4.61,d:1,h:5.5,up:5.1,c:-.935,s:1,posts:[-3.2,-.99,1.33],boards:[.42,1.55,2.32,3.08,3.85,4.62],fill:.85,rows:[
  '-2.97,.28,.68,Ckw -2.33,.25,.58,Arw -2.29,.2,.78,Bkn,1 -2.06,.25,.58,Ctw -1.99,.2,.78,Bkn,1 -1.75,.31,.8,Aww -1.4,.2,.64,Wwn -1.2,.2,.64,Wkn -1.05,.14,.5,Wwn -.77,.23,.6,Bky -.52,.22,.58,Bky -.38,.2,.48,Bky -.13,.23,.58,Bky .1,.24,.53,Bky .35,.24,.53,Bky .61,.24,.53,Bky .86,.24,.53,Bky 1.1,.22,.53,Bky -.02,.23,.53,Bky,1 .22,.23,.53,Bky,1 .48,.23,.53,Bky,1 .73,.23,.53,Bky,1 .98,.23,.53,Bky,1',
  '-3.07,.12,.3,Arw -2.93,.1,.2,Wrw -2.92,.22,.55,Bkw,1 -2.5,.36,.7,Bkw -2.22,.2,.6,Bky -1.86,.32,.7,Bky -1.51,.34,.7,Bky .56,.22,.55,Ckw .62,.2,.6,Bkn,1 .82,.22,.42,Bky 1.05,.24,.5,Brn 1.24,.15,.4,Akn',
  '-3.07,.12,.4,Cwg -2.88,.17,.44,Arw -2.67,.1,.2,Wrw -2.52,.2,.35,Arw -2.28,.19,.45,Ckg -2,.19,.45,Bkn,1 -1.98,.14,.3,Wrw -1.82,.18,.4,Bkn,1 -1.75,.1,.2,Ctw -1.65,.08,.22,Arw -1.51,.17,.35,Arw -1.51,.22,.52,Bkn,1 -1.34,.14,.3,Akw -1.17,.2,.44,Bkw -.87,.12,.3,Ckn -.76,.1,.18,Wwn -.64,.1,.18,Wwn -.72,.16,.38,Bkn,1 -.5,.1,.16,Ckw -.31,.17,.3,Bkn -.15,.12,.2,Ckw 0,.17,.36,Bkn,1 .07,.1,.2,Crw .19,.1,.19,Crw .33,.12,.22,Arw .5,.2,.62,Aow,1 .5,.11,.2,Ctw .67,.11,.24,Akn .79,.12,.3,Ckw .94,.15,.22,Akw .85,.2,.5,Bkn,1 1.1,.2,.45,Bkn 1.24,.13,.38,Cww',
@@ -13,7 +13,7 @@ stockn:{w:4.61,d:1,h:5.5,up:5.1,c:-.935,s:1,posts:[-3.2,-.99,1.33],boards:[.42,1
  '-3.08,.15,.37,Arw -2.96,.09,.2,Arw -2.86,.1,.28,Arw -2.77,.1,.19,Wrw -2.77,.2,.47,Bkn,1 -2.63,.13,.31,Arw -2.55,.12,.34,Arw,1 -2.46,.2,.46,Akn,1 -2.45,.11,.29,Arw -2.33,.08,.23,Ckw -2.27,.1,.3,Arw -2.16,.12,.3,Arw -2.05,.12,.29,Arw -2.04,.16,.36,Tkn,1 -1.86,.26,.55,Btw -1.6,.25,.57,Bky -1.42,.14,.4,Bkw,1 -1.21,.3,.66,Bky -.73,.32,.67,Bky -.36,.22,.55,Ckw,1 -.41,.2,.42,Ckw -.26,.12,.38,Bkn -.02,.27,.52,Bkw .23,.17,.52,Mnn .45,.28,.57,Bky .68,.2,.46,Brw .72,.2,.54,Brw,1 .92,.22,.53,Brw 1.12,.2,.5,Brn',
  '-3.08,.17,.47,Tnw -2.93,.1,.2,Ckw -2.77,.09,.17,Wrw -2.72,.22,.5,Abn,1 -2.66,.12,.2,Wwn -2.42,.2,.42,Abg -2.5,.2,.5,Abn,1 -2.33,.24,.55,Abw,1 -2.27,.08,.2,Arw -2.15,.12,.28,Btw -2.01,.12,.28,Btw -1.98,.14,.4,Bbn,1 -1.86,.18,.34,Tow -1.85,.22,.54,Crn,1 -1.7,.1,.2,Akn -1.52,.4,.87,Bky -1.28,.34,.87,Bky,1 -.86,.36,.87,Bky -.55,.34,.87,Bky -.33,.3,.8,Btw,1 -.18,.26,.79,Btw .11,.28,.79,Btw .38,.32,.82,Btw,1 .5,.26,.8,Btw .72,.2,.65,Mwr .76,.3,.85,Akw,1 1.08,.4,.86,Akw 1.2,.3,.86,Akn,1']},
 /* left-hand rack; x from 1.44 to -3.17, so u is turned round */
-stocks:{w:4.61,d:.84,h:5.5,up:5.1,c:-.865,s:-1,posts:[1.4,-.82,-3.12],boards:[.42,1.55,2.32,3.08,3.85,4.62],fill:.18,rows:[
+stocks:{fixed:[[5,-2.93,-2.1],[0,-.77,-.43],[0,-3.07,-1.58]],w:4.61,d:.84,h:5.5,up:5.1,c:-.865,s:-1,posts:[1.4,-.82,-3.12],boards:[.42,1.55,2.32,3.08,3.85,4.62],fill:.18,rows:[
  '1.2,.28,.82,Akw .83,.34,.76,Crw .48,.33,.75,Crw .11,.4,.87,Bkw -.27,.34,.74,Btw -1.17,.23,.55,Bwy -1.42,.22,.55,Bwy',
  '1.1,.14,.31,Arw -1.02,.25,.54,Bky -1.28,.25,.56,Bwy -1.53,.25,.54,Bky -1.78,.25,.54,Bky -2.5,.2,.35,Wkw -2.73,.14,.35,Crw -2.93,.22,.45,Crw',
  '1.25,.17,.56,Ckw 1.08,.2,.55,Bkw .9,.15,.28,Wwn .74,.18,.6,Bkw,1 .66,.25,.57,Arw .31,.3,.54,Wrw .04,.26,.54,Tbw -.2,.26,.54,Ckn -.5,.3,.58,Wkw -.7,.18,.45,Bkn,1 -1.1,.25,.55,Gkn,1 -1.42,.15,.28,Wwn -1.52,.22,.5,Brn,1 -1.73,.21,.47,Crw -1.95,.23,.53,Brw -2.23,.25,.58,Crw -2.54,.1,.2,Ckn -2.77,.09,.16,Ckn',
@@ -21,7 +21,7 @@ stocks:{w:4.61,d:.84,h:5.5,up:5.1,c:-.865,s:-1,posts:[1.4,-.82,-3.12],boards:[.4
  '1.26,.17,.47,Arw 1.07,.18,.55,Bkw,1 .93,.2,.42,Ckw .8,.23,.63,Akw,1 .66,.18,.52,Aow .44,.25,.58,Akw,1 .29,.21,.42,Akw .04,.25,.58,Bkw,1 .07,.21,.4,Ckg -.15,.1,.18,Ckn -.22,.17,.44,Bkn,1 -.3,.21,.42,Ckg -.48,.22,.58,Brw,1 -.55,.21,.42,Ckg -.7,.2,.58,Bkw,1 -1.05,.26,.55,Byw -1.06,.12,.22,Arn -1.3,.22,.58,Brw,1 -1.29,.12,.25,Akn -1.52,.25,.57,Brw -1.74,.21,.55,Cww,1 -1.84,.15,.26,Wrw -2.03,.19,.45,Bkw -2.1,.18,.48,Bkn,1 -2.29,.26,.57,Brw -2.71,.15,.25,Ckn -2.82,.22,.58,Arw,1 -2.97,.17,.47,Brg',
  '1.21,.3,.73,Abw .98,.2,.52,Akn,1 .93,.25,.45,Akw .66,.3,.87,Akw,1 .45,.4,.87,Aww -.01,.25,.58,Bky -.27,.25,.58,Bky -.52,.25,.58,Bky -.76,.24,.58,Bky -1.05,.2,.56,Bky,1 -1.24,.33,.82,Btw -1.58,.35,.82,Btw']},
 /* rack at the far end; z from .27 to -2.45, the wall side is partly behind the right-hand rack */
-stockw:{w:2.72,d:.97,h:4.86,up:4.84,c:-1.09,s:-1,posts:[.21,-2.4],boards:[.42,1.24,1.94,2.7,3.47],fill:.45,rows:[
+stockw:{fixed:[[4,-.58,.18],[3,-.62,.18]],w:2.72,d:.97,h:4.86,up:4.84,c:-1.09,s:-1,posts:[.21,-2.4],boards:[.42,1.24,1.94,2.7,3.47],fill:.45,rows:[
  '.09,.28,.74,Cww -.13,.2,.55,Ctw -.35,.27,.56,Cww -.4,.28,.72,Bkn,1 -.52,.14,.5,Bbn -.7,.26,.55,Ggw -.97,.26,.5,Ckg -.92,.15,.65,Bkn,1 -1.12,.16,.75,Cnn,1 -1.3,.18,.55,Aww -1.58,.24,.55,Akg -1.97,.36,.78,Bkw',
  '',
  '.1,.14,.42,Cww -.05,.2,.42,Cwg -.19,.1,.2,Arw -.31,.15,.4,Cww -.49,.2,.53,Cww -.85,.25,.5,Ckn -.97,.07,.15,Wwn -1.1,.12,.2,Awn -1.27,.1,.15,Wwn -1.4,.08,.16,Wwn -1.6,.22,.4,Bww -1.95,.3,.33,Gkn',
@@ -33,11 +33,11 @@ function storeRack(kind,w,h,d,P){const S=STORE[kind],kx=w/(S.w*SK),ky=h/(S.h*SK)
  const put=(s,x,y,z,W,H,Z,c,rz,rx)=>P.push([s,x*kx,y*ky,z*kz,W*kx,H*ky,Z*kz,c,rz,rx]),X=u=>(u-S.c)*S.s*SK,L=S.w*SK;
  for(const u of S.posts)for(const z of[F-.02,.02-F]){const x=X(u);put('b',x,0,z,.036,S.up*SK,.004,'hpl');put('b',x-.017*Math.sign(x||1)*-1,0,z-Math.sign(z)*.018,.004,S.up*SK,.036,'hpl');if(z>0)for(let y=.06;y<S.up*SK-.03;y+=.1)put('b',x,y,z+.0022,.008,.012,.001,'gry')}
  S.boards.forEach((y,i)=>{const Y=y*SK;put('b',0,Y-.032,0,L-.03,.032,D-.03,'stl');for(const z of[F-.012,.012-F])put('b',0,Y-.034,z,L-.04,.034,.004,'hpl');/* the bar that keeps bottles from sliding off */if(!(kind==='stockw'&&i===1))put('b',0,Y+.02,F-.009,L-.04,.03,.004,'hpl');
-  const at=[],go=(u,W,H,t,row,own)=>{const R=W*SK/2,x=X(u),lim=.02+R-F;let z=F-.022-R-row*.12;for(;z>=lim;z-=.01)if(at.every(q=>Math.hypot(q[0]-x,q[1]-z)>=q[2]+R+.001))break;if(z<lim)return;if(own===undefined||own){at.push([x,z,R]);storeJar(put,x,Y,z,W*SK,H*SK,t)}};
+  const real=storeTaken?.[i]||[],at=real.slice(),go=(u,W,H,t,row,own)=>{const R=W*SK/2,x=X(u),lim=.02+R-F;let z=F-.022-R-row*.12;for(;z>=lim;z-=.01)if(at.every(q=>Math.hypot(q[0]-x,q[1]-z)>=q[2]+R+.001))break;if(z<lim)return;if(own===undefined||own){at.push([x,z,R]);storeJar(put,x,Y,z,W*SK,H*SK,t)}};
   (kind==='stockw'?[[.16,-.56,3.47],[.16,-.6,2.7]]:[]).forEach(q=>{if(q[2]===y){const a=X(q[0]),e=X(q[1]);storeTote(put,(a+e)/2,Y,F-.022-.17,e-a,.155,.34,'yel',rnd);for(let k=a;k<e+.03;k+=.05)for(let zz=0;zz<8;zz++)at.push([k,F-.03-zz*.05,.028])}});
   if(kind==='stocks'){/* cartons */const box=(u,W,H,Z,lab)=>{const x=X(u),z=F-.025-Z/2;put('b',x,Y,z,W*SK,H*SK,Z,'box');if(lab)put('b',x,Y+H*SK*.12,z+Z/2,W*SK*.6,H*SK*.45,.002,'yel');put('b',x,Y+H*SK,z,W*SK*.95,.002,.045,'crm');for(let k=x-W*SK/2;k<=x+W*SK/2+.02;k+=.04)for(let q=0;q<Z;q+=.04)at.push([k,F-.03-q,.03])};if(i===5)box(-2.52,.78,.87,.27,1);if(i===0){box(-.6,.3,.73,.2,0);box(-1.99,.78,.66,.27,1);box(-2.74,.6,.62,.25,0)}}
   if(kind==='stockn'&&i===0){const x=X(-2.67),W=.26*SK,H=.6*SK;put('b',x,Y,F-.09,W,H,.13,'wht');put('b',x,Y+H*.62,F-.025,.03,.02,.002,'red');put('b',x-W/2,Y,F-.09,.004,H,.131,'red');at.push([x,F-.09,.07])}
-  const V=(S.rows[i]||'').split(' ').filter(Boolean).map(v=>{const[u,W,H,t,r]=v.split(',');return[+u,+W,+H,t,+(r||0)]}).sort((a,b)=>a[4]-b[4]);for(const v of V)go(...v);
+  const V=(S.rows[i]||'').split(' ').filter(Boolean).map(v=>{const[u,W,H,t,r]=v.split(',');return[+u,+W,+H,t,+(r||0)]}).sort((a,b)=>a[4]-b[4]);for(const q of real){let k=-1,d=9;V.forEach((v,n)=>{const e=Math.abs(X(v[0])-q[0])+v[4]*.03;if(e<d){d=e;k=n}});if(k>=0)V.splice(k,1)}for(const v of V)go(...v);
   /* the bottles further back, which the scan shows only in part */
   for(const v of V)if(v[1]<.33&&rnd()<S.fill)go(v[0]+(rnd()-.5)*.12,v[1]*(.85+rnd()*.15),v[2]*(.85+rnd()*.15),v[3],1.4);
  });
