@@ -1,6 +1,7 @@
 /* The daily proverb: traditional sayings, chosen for the lab. Everyone sees the same one, and it changes at midnight in Jerusalem.
    They come in a shuffled order that uses every proverb once before any returns; then the order is shuffled again. On Thursdays it is always THURSDAY, which does not use one up.
-   Adding or removing a line changes the order from that day on. */
+   Adding or removing a line changes the order. Before doing so in the first round, put what has been shown since 1 January 2027 into SHOWN, in order (without Thursdays), so that no day changes and nothing comes back early. */
+const SHOWN=["What you see is what you get."];
 const THURSDAY='Bring on the night!',PROVERBS=`
 Absence makes the heart grow fonder.
 Accidents will happen.
@@ -11,6 +12,7 @@ After a storm comes a calm.
 After dinner rest a while, after supper walk a mile.
 After the feast comes the reckoning.
 The age of miracles is past.
+All cats are grey in the dark.
 All good things must come to an end.
 All is fish that comes to the net.
 All is grist that comes to the mill.
@@ -57,6 +59,7 @@ Beauty draws with a single hair.
 Beauty is in the eye of the beholder.
 Beauty is only skin-deep.
 Because a man is born in a stable that does not make him a horse.
+Beggars can’t be choosers.
 Believe nothing of what you hear, and only half of what you see.
 A bellowing cow soon forgets her calf.
 The best defense is a good offense.
@@ -90,10 +93,12 @@ Birds in their little nests agree.
 Birds of a feather flock together.
 The bleating of the kid excites the tiger.
 A bleating sheep loses a bite.
+Blessed is he who expects nothing, for he shall never be disappointed.
 Blessings brighten as they take their flight.
 Blood is thicker than water.
 Blood will tell.
 Blue are the hills that are far away.
+Boys will be boys.
 Brag is a good dog, but Holdfast is better.
 Brave men lived before Agamemnon.
 The bread never falls but on its buttered side.
@@ -141,8 +146,10 @@ Curses, like chickens, come home to roost.
 The customer is always right.
 Cut your coat according to your cloth.
 The darkest hour is just before the dawn.
+Dead men don’t bite.
 Delays are dangerous.
 Desperate diseases must have desperate remedies.
+The Devil is in the details.
 Diamond cuts diamond.
 Different strokes for different folks.
 The difficult is done at once; the impossible takes a little longer.
@@ -187,10 +194,12 @@ Eagles don’t catch flies.
 The early bird catches the worm.
 The early man never borrows from the late man.
 Early to bed and early to rise, makes a man healthy, wealthy, and wise.
+East is east, and west is west.
 East, west, home’s best.
 Easy come, easy go.
 Easy does it.
 Eat to live, not live to eat.
+Eat, drink, and be merry, for tomorrow we die.
 Empty sacks will never stand upright.
 Empty vessels make the most sound.
 The end crowns the work.
@@ -275,6 +284,7 @@ From the sublime to the ridiculous is only a step.
 Full cup, steady hand.
 Garbage in, garbage out.
 Genius is an infinite capacity for taking pains.
+Give a dog a bad name and hang him.
 Give and take is fair play.
 Give credit where credit is due.
 Go abroad and you’ll hear news of home.
@@ -310,6 +320,7 @@ He laughs best who laughs last.
 He lives long who lives well.
 He that cannot obey cannot command.
 He that complies against his will is of his own opinion still.
+He that drinks beer, thinks beer.
 He that goes a-borrowing, goes a-sorrowing.
 He that lives in hope dances to an ill tune.
 He that touches pitch shall be defiled.
@@ -326,6 +337,7 @@ He who plants thorns should not expect to gather roses.
 He who rides a tiger is afraid to dismount.
 He who wills the end, wills the means.
 Hear all, see all, say nowt.
+The higher the monkey climbs the more he shows his tail.
 History repeats itself.
 Home is home though it’s never so homely.
 Home is where the heart is.
@@ -360,6 +372,7 @@ If there were no receivers, there would be no thieves.
 If two ride on a horse, one must ride behind.
 If you are not the lead dog, the view never changes.
 If you can walk you can dance, if you can talk you can sing.
+If you can’t be good, be careful.
 If you can’t beat them, join them.
 If you can’t ride two horses at once, you shouldn’t be in the circus.
 If you don’t like the heat, get out of the kitchen.
@@ -368,6 +381,7 @@ If you don’t speculate, you can’t accumulate.
 If you gently touch a nettle it’ll sting you for your pains; grasp it like a lad of mettle, an’ as soft as silk remains.
 If you have to live in the river, it is best to be friends with the crocodile.
 If you lie down with dogs, you will get up with fleas.
+If you pay peanuts, you get monkeys.
 If you play with fire you get burnt.
 If you run after two hares you will catch neither.
 If you want a thing done well, do it yourself.
@@ -382,6 +396,7 @@ Ill gotten goods never thrive.
 Ill weeds grow apace.
 Imitation is the sincerest form of flattery.
 In for a penny, in for a pound.
+In the country of the blind, the one-eyed man is king.
 In vain the net is spread in the sight of the bird.
 It doesn’t matter if a cat is black or white, as long as it catches mice.
 It is a long lane that has no turning.
@@ -446,6 +461,7 @@ Let well alone.
 A liar ought to have a good memory.
 A lie is halfway round the world before the truth has got its boots on.
 Life begins at forty.
+Life isn’t all beer and skittles.
 Light come, light go.
 Lightning never strikes the same place twice.
 Like breeds like.
@@ -463,6 +479,7 @@ A little pot is soon hot.
 Little strokes fell great oaks.
 Live and learn.
 Live and let live.
+A live dog is better than a dead lion.
 Long foretold, long last; short notice, soon past.
 The longest journey begins with a single step.
 The longest way round is the shortest way home.
@@ -493,6 +510,7 @@ Many are called but few are chosen.
 Many go out for wool and come home shorn.
 Many hands make light work.
 March comes in like a lion, and goes out like a lamb.
+May chickens come cheeping.
 Measure seven times, cut once.
 Measure twice, cut once.
 The mill cannot grind with the water that is past.
@@ -510,11 +528,13 @@ Money makes a man.
 Money makes money.
 Money makes the mare to go.
 Money talks.
+Money, like manure, does no good till it is spread.
 A moneyless man goes fast through the market.
 More haste, less speed.
 More people know Tom Fool than Tom Fool knows.
 The more the merrier.
 The more you get, the more you want.
+The more you stir it the worse it stinks.
 Morning dreams come true.
 The mountains are high, and the emperor is far away.
 A mouse may help a lion.
@@ -533,6 +553,7 @@ Never let the sun go down on your anger.
 Never look a gift horse in the mouth.
 Never put off till tomorrow what you can do today.
 Never say never.
+Never send a boy to do a man’s job.
 Never tell tales out of school.
 Never too old to learn.
 Never trouble trouble till trouble troubles you.
@@ -555,6 +576,7 @@ No time like the present.
 None but the brave deserve the fair.
 Nothing comes of nothing.
 Nothing for nothing.
+Nothing is certain but death and taxes.
 Nothing is certain but the unforeseen.
 Nothing is for ever.
 Nothing should be done in haste but gripping a flea.
@@ -567,6 +589,7 @@ Offenders never pardon.
 Old habits die hard.
 An old poacher makes the best gamekeeper.
 Old sins cast long shadows.
+Once a —, always a —.
 Once bitten, twice shy.
 One cannot love and be wise.
 One day honey, one day onion.
@@ -588,7 +611,9 @@ One step at a time.
 One story is good till another is told.
 One swallow does not make a summer.
 One volunteer is worth two pressed men.
+One wedding brings another.
 One year’s seeding makes seven years’ weeding.
+The opera isn’t over till the fat lady sings.
 Opportunity makes a thief.
 Opportunity never knocks twice at any man’s door.
 Other times, other manners.
@@ -597,6 +622,7 @@ Out of debt, out of danger.
 Out of sight, out of mind.
 Out of the fullness of the heart the mouth speaks.
 Out of the mouths of babes.
+Parsley seed goes nine times to the Devil.
 Patience is a virtue.
 Pay beforehand was never well served.
 A peck of March dust is worth a king’s ransom.
@@ -667,6 +693,7 @@ A soft answer turneth away wrath.
 Something is better than nothing.
 Soon ripe, soon rotten.
 The sooner begun, the sooner done.
+Sow dry and set wet.
 A sow may whistle, though it has an ill mouth for it.
 Spare at the spigot, and let out at the bung-hole.
 Speak as you find.
@@ -678,6 +705,7 @@ Sticks and stones may break my bones, but words will never hurt me.
 A still tongue makes a wise head.
 Still waters run deep.
 A stitch in time saves nine.
+Stolen fruit is sweet.
 Straws tell which way the wind blows.
 A stream cannot rise above its source.
 Stretch your arm no further than your sleeve will reach.
@@ -713,11 +741,13 @@ There is nothing new under the sun.
 There is nothing so good for the inside of a man as the outside of a horse.
 There is reason in the roasting of eggs.
 There is safety in numbers.
+There is truth in wine.
 There’s many a slip between cup and lip.
 There’s no great loss without some gain.
 There’s no place like home.
 There’s no smoke without fire.
 There’s no such thing as a free lunch.
+There’s none so deaf as those who will not hear.
 They that dance must pay the fiddler.
 They that live longest, see most.
 They that sow the wind shall reap the whirlwind.
@@ -733,6 +763,7 @@ Thought is free.
 Three removals are as bad as a fire.
 Three things are not to be trusted: a cow’s horn, a dog’s tooth, and a horse’s hoof.
 Thrift is a great revenue.
+Throw dirt enough, and some will stick.
 Time and tide wait for no man.
 Time flies.
 Time is a great healer.
@@ -743,6 +774,7 @@ Times change and we with time.
 To err is human, to forgive divine.
 To know all is to forgive all.
 To the pure all things are pure.
+Today you; tomorrow me.
 Tomorrow is another day.
 Tomorrow never comes.
 The tongue always returns to the sore tooth.
@@ -750,6 +782,7 @@ Too many cooks spoil the broth.
 Travel broadens the mind.
 The tree is known by its fruit.
 A trouble shared is a trouble halved.
+Trust in God but tie your camel.
 Truth is stranger than fiction.
 Truth lies at the bottom of a well.
 Truth will out.
@@ -772,13 +805,16 @@ Wanton kittens make sober cats.
 Waste not, want not.
 A watched pot never boils.
 We must learn to walk before we can run.
+Wedlock is a padlock.
 Well begun is half done.
 What a neighbour gets is not lost.
+What can you expect from a pig but a grunt?
 What can’t be cured must be endured.
 What everybody says must be true.
 What goes around comes around.
 What goes up must come down.
 What is new cannot be true.
+What Manchester says today, the rest of England says tomorrow.
 What matters is what works.
 What must be, must be.
 What the eye doesn’t see, the heart doesn’t grieve over.
@@ -806,6 +842,7 @@ When the going gets tough, the tough get going.
 When the last tree is cut down, the last fish eaten, and the last stream poisoned, you will realize that you cannot eat money.
 When the oak is before the ash, then you will only get a splash; when the ash is before the oak, then you may expect a soak.
 When the wind is in the east, ’tis neither good for man nor beast.
+When the wine is in, the wit is out.
 When thieves fall out, honest men come by their own.
 When things are at the worst they begin to mend.
 When you are in a hole, stop digging.
@@ -817,12 +854,14 @@ While two dogs are fighting for a bone, a third runs away with it.
 Who knows most, speaks least.
 Who says A must say B.
 Who won’t be ruled by the rudder must be ruled by the rock.
+Why buy a cow when milk is so cheap?
 Why keep a dog and bark yourself?
 A wilful man must have his way.
 Wilful waste makes woeful want.
 Winter never rots in the sky.
 The wish is father to the thought.
 With a sweet tongue and kindness, you can drag an elephant by a hair.
+A woman without a man is like a fish without a bicycle.
 Wonders will never cease.
 A word to the wise is enough.
 Work expands so as to fill the time available.
@@ -844,6 +883,8 @@ You cannot run with the hare and hunt with the hounds.
 You cannot shift an old tree without it dying.
 You can’t make an omelette without breaking eggs.
 You can’t please everyone.
+You can’t put new wine in old bottles.
+You can’t teach an old dog new tricks.
 You can’t tell a book by its cover.
 You can’t win them all.
 You don’t get something for nothing.
@@ -857,7 +898,7 @@ Youth must be served.
 `.trim().split('\n');
 const provDay=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',year:'numeric',month:'numeric',day:'numeric'});
 /* the order for one round through the list; the last of a round is never the first of the next */
-function provOrder(round){const mix=r=>{let s=(r*2654435761^0x9e3779b9)>>>0;const rnd=()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},O=PROVERBS.map((_,i)=>i);for(let i=O.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[O[i],O[j]]=[O[j],O[i]]}return O},O=mix(round);if(O[0]===mix(round-1).at(-1))[O[0],O[1]]=[O[1],O[0]];return O}
+function provOrder(round){const mix=r=>{let s=(r*2654435761^0x9e3779b9)>>>0;const rnd=()=>{s=s+0x6d2b79f5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},O=PROVERBS.map((_,i)=>i);for(let i=O.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[O[i],O[j]]=[O[j],O[i]]}return O},O=mix(round);if(round===0){const S=SHOWN.map(p=>PROVERBS.indexOf(p)).filter(i=>i>=0);return[...S,...O.filter(i=>!S.includes(i))]}if(round>0&&O[0]===provOrder(round-1).at(-1))[O[0],O[1]]=[O[1],O[0]];return O}
 function proverbFor(now=new Date()){const p=Object.fromEntries(provDay.formatToParts(now).map(q=>[q.type,+q.value])),day=Date.UTC(p.year,p.month-1,p.day)/864e5;if(new Date(day*864e5).getUTCDay()===4)return THURSDAY;
  /* days since Friday 1 January 2027, without the Thursdays */const D=day-Date.UTC(2027,0,1)/864e5,n=D-Math.floor(D/7),N=PROVERBS.length,round=Math.floor(n/N);return PROVERBS[provOrder(round)[n-round*N]]}
 {const btn=document.getElementById('prov');let box=null;
