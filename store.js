@@ -1,4 +1,4 @@
-/* The storage room's shelving, drawn from the scan. Nothing on these shelves is in the reagent list yet: this is only what can be seen.
+/* The storage room's shelving, drawn from the scan. A shelf without listed reagents shows what could be seen in the scan; once it is listed, the listed bottles stand there instead.
    Lengths are in scan units; 1 unit = SK metres. u runs left to right as you stand in front, y is the height of the shelf board.
    One vessel: u,width,height,body cap label,row (0 front, 1 and 2 behind it)
    body A amber, B dark, C clear, W white, T cream tub, M metal, G green · cap k black r red b blue t turquoise w white y yellow o orange c cream n none · label y yellow w white g green n none */
@@ -34,10 +34,10 @@ function storeRack(kind,w,h,d,P){const S=STORE[kind],kx=w/(S.w*SK),ky=h/(S.h*SK)
  for(const u of S.posts)for(const z of[F-.02,.02-F]){const x=X(u);put('b',x,0,z,.036,S.up*SK,.004,'hpl');put('b',x-.017*Math.sign(x||1)*-1,0,z-Math.sign(z)*.018,.004,S.up*SK,.036,'hpl');if(z>0)for(let y=.06;y<S.up*SK-.03;y+=.1)put('b',x,y,z+.0022,.008,.012,.001,'gry')}
  S.boards.forEach((y,i)=>{const Y=y*SK;put('b',0,Y-.032,0,L-.03,.032,D-.03,'stl');for(const z of[F-.012,.012-F])put('b',0,Y-.034,z,L-.04,.034,.004,'hpl');/* the bar that keeps bottles from sliding off */if(!(kind==='stockw'&&i===1))put('b',0,Y+.02,F-.009,L-.04,.03,.004,'hpl');
   const real=storeTaken?.[i]||[],at=real.slice(),go=(u,W,H,t,row,own)=>{const R=W*SK/2,x=X(u),lim=.02+R-F;let z=F-.022-R-row*.12;for(;z>=lim;z-=.01)if(at.every(q=>Math.hypot(q[0]-x,q[1]-z)>=q[2]+R+.001))break;if(z<lim)return;if(own===undefined||own){at.push([x,z,R]);storeJar(put,x,Y,z,W*SK,H*SK,t)}};
-  (kind==='stockw'?[[.16,-.56,3.47],[.16,-.6,2.7]]:[]).forEach(q=>{if(q[2]===y){const a=X(q[0]),e=X(q[1]);storeTote(put,(a+e)/2,Y,F-.022-.17,e-a,.155,.34,'yel',rnd);for(let k=a;k<e+.03;k+=.05)for(let zz=0;zz<8;zz++)at.push([k,F-.03-zz*.05,.028])}});
+  (kind==='stockw'?[[.16,-.56,3.47],[.16,-.6,2.7]]:[]).forEach(q=>{if(q[2]===y){const a=X(q[0]),e=X(q[1]);storeTote(put,(a+e)/2,Y,F-.022-.17,e-a,.155,.34,'yel',real.length?null:rnd);for(let k=a;k<e+.03;k+=.05)for(let zz=0;zz<8;zz++)at.push([k,F-.03-zz*.05,.028])}});
   if(kind==='stocks'){/* cartons */const box=(u,W,H,Z,lab)=>{const x=X(u),z=F-.025-Z/2;put('b',x,Y,z,W*SK,H*SK,Z,'box');if(lab)put('b',x,Y+H*SK*.12,z+Z/2,W*SK*.6,H*SK*.45,.002,'yel');put('b',x,Y+H*SK,z,W*SK*.95,.002,.045,'crm');for(let k=x-W*SK/2;k<=x+W*SK/2+.02;k+=.04)for(let q=0;q<Z;q+=.04)at.push([k,F-.03-q,.03])};if(i===5)box(-2.52,.78,.87,.27,1);if(i===0){box(-.6,.3,.73,.2,0);box(-1.99,.78,.66,.27,1);box(-2.74,.6,.62,.25,0)}}
   if(kind==='stockn'&&i===0){const x=X(-2.67),W=.26*SK,H=.6*SK;put('b',x,Y,F-.09,W,H,.13,'wht');put('b',x,Y+H*.62,F-.025,.03,.02,.002,'red');put('b',x-W/2,Y,F-.09,.004,H,.131,'red');at.push([x,F-.09,.07])}
-  const V=(S.rows[i]||'').split(' ').filter(Boolean).map(v=>{const[u,W,H,t,r]=v.split(',');return[+u,+W,+H,t,+(r||0)]}).sort((a,b)=>a[4]-b[4]);for(const q of real){let k=-1,d=9;V.forEach((v,n)=>{const e=Math.abs(X(v[0])-q[0])+v[4]*.03;if(e<d){d=e;k=n}});if(k>=0)V.splice(k,1)}for(const v of V)go(...v);
+  const V=(S.rows[i]||'').split(' ').filter(Boolean).map(v=>{const[u,W,H,t,r]=v.split(',');return[+u,+W,+H,t,+(r||0)]}).sort((a,b)=>a[4]-b[4]);for(const q of real){let k=-1,d=9;V.forEach((v,n)=>{const e=Math.abs(X(v[0])-q[0])+v[4]*.03;if(e<d){d=e;k=n}});if(k>=0)V.splice(k,1)}/* once a shelf is in the reagent list, only what is listed stands on it */if(real.length)V.length=0;for(const v of V)go(...v);
   /* the bottles further back, which the scan shows only in part */
   for(const v of V)if(v[1]<.33&&rnd()<S.fill)go(v[0]+(rnd()-.5)*.12,v[1]*(.85+rnd()*.15),v[2]*(.85+rnd()*.15),v[3],1.4);
  });
